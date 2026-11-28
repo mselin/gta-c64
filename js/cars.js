@@ -119,10 +119,12 @@ export function sinkStep(c, dt) {
 }
 /**
  * A car that is wholly in the water floods: the engine dies for good, it stops and starts to sink.
- * It does not catch fire or blow up from this. A driver is left swimming where it went down.
+ * It does not catch fire or blow up from this. A driver is left swimming where it went down: the player, or
+ * whoever had the wheel, a police officer from a police car, and swims for the bank as anyone in the water does.
  */
 export function flood(c) {
   if (c.flooded) return;
+  if (c.driver && P.car !== c) G.peds.push(mkPed(c.x, c.y, c.kind === KIND.police ? 'cop' : 'civ'));
   c.flooded = true;
   c.siren = false; // under water, the lights and the siren are done for
   c.sink = 0;
