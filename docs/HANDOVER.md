@@ -10,19 +10,20 @@ it lives (for example "the PRIVATE_TERMS Actions secret"), never by its value.
 
 ## Task
 
-title screen alignments are off when the title screen changes from the image one to text one and vice versa
+Also polices should get out of the car when their car submerges / Same with other people too
 
 ## Plan
 
-1. Issue #124 (Implementation). **Done.**
-2. One pair of positions for the call to start and the greetings on both title pages (`TITLE_START_Y`, `TITLE_SCROLL_Y` in `js/render.js`). Check: screenshots of both pages, lint, unit, e2e. **Done.**
-3. Design "The two pages", **Under it**. **Done.**
-4. One PR closing #124, merged when green.
+1. Issue #128 (Feature). **Done.**
+2. `flood(c)` in `js/cars.js`: a driven car that is not the player's leaves a swimming ped (cop from a police car, civ otherwise). Check: tests in `tests/unit/swimming.test.js`, lint, unit, e2e. **Done.**
+3. Design, Flooding. **Done.**
+4. One PR closing #128, merged when green.
 
 ## Established
 
 - **#118, read as:** "go to jail" = the bust rules. Short of $500: the police station and the fifth; with $0, the jail ending (BUSTED AND BROKE, `js/endings.js`). `lastDown()` stays 'dead' so the banner and Discord presence say flatlined.
 - **#119, ramming:** before it, a chasing car already coasted into a stopped car (about 10 hp), but eased off within 24 px and at wide angles. The fix: from heat 3 full throttle, aim ahead, and when pressed against the car with the gap not closing (speed reads high while pinned, so it watches the gap) drop back to 70 px and charge. Behind a moving car it brakes rather than reverses. Measured on a straight road, player at 40 px/s: 4 knocks (~20 hp each) in 6 s against 1 on main. A police ram is no longer the player's crime (it cost 9 points before).
+- **#128:** `flood()` used to clear `c.driver` and the driver vanished. Swimming peds already head for `nearestLand` (`js/peds.js`), so the new ped only needs pushing into `G.peds`. A wreck's driver is already gone (`driver` false), so it leaves nobody.
 - **#124, the cause:** the text page drew the call to start and the greetings at y 176 and 188, the picture page at 184 and 192 (under the 180-pixel picture). Both now use the picture's places; the text page's music line ends at 174, so there is room.
 - **#122, read as:** "when chasing or heat is on" plus "heat =>3": chasing cars flash with any heat (as the old two-square flasher did); from heat 3 patrols with an officer flash too. The old flasher was two axis-aligned squares and easy to miss, so it became a rotated roof bar.
 - **Test note:** `updCars` does not move the player's car (`js/player.js` does), so a unit test of a moving player car moves it by hand.
@@ -79,14 +80,15 @@ title screen alignments are off when the title screen changes from the image one
 
 - gta-c64 #120 (merged, #118): `PENALTY` in `js/config.js`; `unpaid` in `js/player.js`; `tests/unit/unpaid.test.js`; design "Wasted or busted".
 - gta-c64 #121 (merged, #119): `RAM` in `js/config.js`; ramming and back-off in `copAI`, and no crime for a police ram in `updCars` (`js/cars.js`); `tests/unit/ram.test.js`; design "The response" and the crime table.
-- gta-c64, branch `title-align` (#124): `TITLE_START_Y`, `TITLE_SCROLL_Y` in `js/render.js`; design "The two pages".
+- gta-c64, branch `flood-drivers` (#128): `flood()` in `js/cars.js`; three tests in `tests/unit/swimming.test.js`; design "Flooding".
+- gta-c64 #125 (merged, #124): `TITLE_START_Y`, `TITLE_SCROLL_Y` in `js/render.js`; design "The two pages".
 - gta-c64 #123 (merged, #122): `LIGHTS`, `copLights`, the bar in `js/render.js`, `tests/unit/lights.test.js`, design "The response".
 - Sleazeburg64 #122 (merged): roadmap notes for #120 and #121. Sleazeburg64 #124: the classic-only note (issue Sleazeburg64#123).
 
 
 ## Verification
 
-- `title-align`: screenshots of the text and picture pages show the two lines in the same rows. Lint clean, unit 317 pass, e2e 62 pass and 4 skip.
+- `flood-drivers`: `tests/unit/swimming.test.js` 16 pass (a cop out of a police car reaches land; a sedan leaves a civ; an empty car nobody). Lint clean, unit 320 pass, e2e 62 pass and 4 skip.
 - The boot's loading picture is drawn 10 pixels lower (centred) than the title's picture; the boot goes on to the text page, so the two are never seen one after the other. Left as it is.
 
 ## Dead ends
@@ -97,7 +99,7 @@ title screen alignments are off when the title screen changes from the image one
 
 ## Next
 
-Merge the `title-align` PR once green. Then candidate: a C64 roadmap note for #124 if the owner asks.
+Merge the `flood-drivers` PR (#128) once green. Candidates: C64 roadmap notes for #126 and #128 if the owner asks.
 
 ## Subagent files
 
