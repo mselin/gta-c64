@@ -829,7 +829,8 @@ as well, however long it is held: fire shoots once it has been let go of and pre
   under it a big "64", yellow shading to orange, between speed stripes in the sunset's colours, with a stripe bar
   under it all. The owner's artwork, made C64-like by `tools/title-picture.py`, which leaves out the artwork's
   Commodore logo and carries the stripes across where it was.
-- **Under it:** "PRESS FIRE TO COMMIT CRIMES", blinking, and the greetings scrolling.
+- **Under it:** "PRESS FIRE TO COMMIT CRIMES", blinking, at y 184, and the greetings scrolling at y 192. The
+  text page puts them in the same place, so neither moves when the pages change over (mselin/gta-c64#124).
 
 **Difficulty** (`DIFFICULTIES` in `js/config.js`; `G.difficulty`), a setting on the title screen, for a harder
 game. More settings can be added to the list later.
