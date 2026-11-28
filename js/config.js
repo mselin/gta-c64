@@ -200,6 +200,11 @@ export const RAM = { heat: 3, lead: 0.5, stall: 0.3, back: 1.5, runup: 70, drop:
  * `heat` on every police car with an officer at the wheel, patrols too. The two halves swap `rate` times a second.
  */
 export const LIGHTS = { heat: 3, rate: 6 };
+/**
+ * An officer killed where another officer sees it (officerDown in js/peds.js): the points for the kill, the heat
+ * it goes up to at least, and what the banner says under OFFICER DOWN.
+ */
+export const OFFICER_DOWN = { crime: 28, heat: 3, sub: 'ALL UNITS RESPOND. THIS TIME IT IS PERSONAL.' };
 export const NOTICE = {}; // car (chasing), foot (an officer), patrol: set by setZoom
 /**
  * Taking a police car from its officer, or driving one where the police can see it: the heat goes up to at least

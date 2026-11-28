@@ -554,7 +554,7 @@ Heat is in `js/heat.js`, and the police in `js/spawner.js` and `js/cars.js`.
 
 | Crime | Points |
 |---|---|
-| Killing a police officer | 28 |
+| Killing a police officer | 28, and with another officer to see it the heat goes up to at least 3 (officer down, below) |
 | Killing anyone else | 6 |
 | Taking a police car from its driver | 16, and the heat goes up to at least 2 (mselin/gta-c64#126) |
 | Taking any other car from its driver | 4 |
@@ -691,6 +691,19 @@ and no police about:
     "EVIDENCE"".
   - **Shot dead by an officer:** however far off the officer is.
   - **Wasted with no police about**, in a crash or a car blowing up: the player keeps the knife and the ammo.
+
+**Officer down** (mselin/gta-c64#132). The player kills a police officer (shot, run over or knifed) where another
+officer sees it (`officerDown` in `js/peds.js`, `OFFICER_DOWN` in `js/config.js`):
+- **Seen:** by an officer on foot who is not knocked down, within `NOTICE.foot` of the one killed, or an officer at
+  the wheel of a police car (not a wreck, not flooded) within `NOTICE.car`.
+- **The banner:** `OFFICER DOWN` in red (2), under it `ALL UNITS RESPOND. THIS TIME IT IS PERSONAL.`, for 2.5
+  seconds.
+- **The radio:** the message line says `RADIO: OFFICER DOWN IN <DISTRICT>. ALL UNITS, ALL OF THEM.`, the district
+  where it happened.
+- **The heat:** the 28 points, and up to at least 3, in one rise (one announcement).
+- **Every unit:** every police car with an officer at the wheel, anywhere in the city, gives up its patrol and
+  chases the player.
+- **Unseen:** the 28 points and no more. An officer killed by anyone but the player is no crime of theirs.
 
 **A stolen police car.** The police know their own cruisers, and know the player is not one of them:
 - **Taken from its officer** (mselin/gta-c64#126): the heat goes straight up to 2, with the one announcement, as
