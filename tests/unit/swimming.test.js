@@ -7,6 +7,7 @@ import { G, K, P, edge, resetState } from '../../js/state.js';
 import { mkCar, mkPed } from '../../js/entities.js';
 import { updPlayer } from '../../js/player.js';
 import { updPeds } from '../../js/peds.js';
+import { flood } from '../../js/cars.js';
 
 const DT = 1 / 60;
 // The canal block east of the first avenues: water from x = 816 to 944, quay on either side.
@@ -171,4 +172,35 @@ test("a fountain's water is its round pool, just inside the black rim; the squar
   updPlayer(DT);
   assert.equal(P.swim, false, 'not swimming in the corner');
   assert.equal(P.ammo, 11, 'and can shoot there');
+});
+
+// mselin/gta-c64#128: whoever was driving a car that floods is left in the water, and swims for the bank.
+function sinkWith(kind, driver) {
+  const c = mkCar(kind, MID_CANAL.x, MID_CANAL.y, 0);
+  c.driver = driver;
+  G.cars.push(c);
+  const before = G.peds.length;
+  flood(c);
+  return { c, out: G.peds.slice(before) };
+}
+
+test('the officer gets out of a police car that floods, and swims for the bank', () => {
+  const { c, out } = sinkWith(KIND.police, true);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].type, 'cop');
+  assert.equal(c.driver, false);
+  const q = out[0];
+  for (let i = 0; i < 12 * 60 && waterAt(q.x, q.y); i++) updPeds(DT);
+  assert.ok(!waterAt(q.x, q.y), `reached land at x=${q.x}`);
+  assert.ok(G.peds.includes(q) && !q.dead, 'alive');
+});
+
+test('the driver of any other car gets out too', () => {
+  const { out } = sinkWith(KIND.sedan, true);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].type, 'civ');
+});
+
+test('an empty car that floods leaves nobody behind', () => {
+  assert.equal(sinkWith(KIND.police, false).out.length, 0);
 });
