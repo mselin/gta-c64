@@ -10,22 +10,20 @@ it lives (for example "the PRIVATE_TERMS Actions secret"), never by its value.
 
 ## Task
 
-Also police cars should have flashing red and blue lights when chasing or heat is on.
-
-Then (sent mid-task): heat =>3
+title screen alignments are off when the title screen changes from the image one to text one and vice versa
 
 ## Plan
 
-1. Issue #122 (Feature). Check: open. **Done.**
-2. Rule `copLights` in `js/cars.js` (`LIGHTS` in `js/config.js`): chasing car with heat > 0, or any manned police car from heat 3; never a wreck, an empty car or the player's. Check: `tests/unit/lights.test.js`. **Done.**
-3. Light bar in `js/render.js`: across the roof, turning with the car, light red (10) and light blue (14) halves swapping (the dark blue 6 vanished into the bonnet paint, red 2 read brown). Check: lint, e2e, screenshot. **Done.**
-4. Design "The response", **Lights**. **Done.**
-5. One PR closing #122, merged when green.
+1. Issue #124 (Implementation). **Done.**
+2. One pair of positions for the call to start and the greetings on both title pages (`TITLE_START_Y`, `TITLE_SCROLL_Y` in `js/render.js`). Check: screenshots of both pages, lint, unit, e2e. **Done.**
+3. Design "The two pages", **Under it**. **Done.**
+4. One PR closing #124, merged when green.
 
 ## Established
 
 - **#118, read as:** "go to jail" = the bust rules. Short of $500: the police station and the fifth; with $0, the jail ending (BUSTED AND BROKE, `js/endings.js`). `lastDown()` stays 'dead' so the banner and Discord presence say flatlined.
 - **#119, ramming:** before it, a chasing car already coasted into a stopped car (about 10 hp), but eased off within 24 px and at wide angles. The fix: from heat 3 full throttle, aim ahead, and when pressed against the car with the gap not closing (speed reads high while pinned, so it watches the gap) drop back to 70 px and charge. Behind a moving car it brakes rather than reverses. Measured on a straight road, player at 40 px/s: 4 knocks (~20 hp each) in 6 s against 1 on main. A police ram is no longer the player's crime (it cost 9 points before).
+- **#124, the cause:** the text page drew the call to start and the greetings at y 176 and 188, the picture page at 184 and 192 (under the 180-pixel picture). Both now use the picture's places; the text page's music line ends at 174, so there is room.
 - **#122, read as:** "when chasing or heat is on" plus "heat =>3": chasing cars flash with any heat (as the old two-square flasher did); from heat 3 patrols with an officer flash too. The old flasher was two axis-aligned squares and easy to miss, so it became a rotated roof bar.
 - **Test note:** `updCars` does not move the player's car (`js/player.js` does), so a unit test of a moving player car moves it by hand.
 - **The project.** "Sleazeburg 64", a top-down C64-styled crime satire.
@@ -81,14 +79,15 @@ Then (sent mid-task): heat =>3
 
 - gta-c64 #120 (merged, #118): `PENALTY` in `js/config.js`; `unpaid` in `js/player.js`; `tests/unit/unpaid.test.js`; design "Wasted or busted".
 - gta-c64 #121 (merged, #119): `RAM` in `js/config.js`; ramming and back-off in `copAI`, and no crime for a police ram in `updCars` (`js/cars.js`); `tests/unit/ram.test.js`; design "The response" and the crime table.
-- gta-c64, branch `police-lights` (#122): `LIGHTS`, `copLights`, the bar in `js/render.js`, `tests/unit/lights.test.js`, design "The response".
+- gta-c64, branch `title-align` (#124): `TITLE_START_Y`, `TITLE_SCROLL_Y` in `js/render.js`; design "The two pages".
+- gta-c64 #123 (merged, #122): `LIGHTS`, `copLights`, the bar in `js/render.js`, `tests/unit/lights.test.js`, design "The response".
 - Sleazeburg64 #122 (merged): roadmap notes for #120 and #121. Sleazeburg64 #124: the classic-only note (issue Sleazeburg64#123).
 
 
 ## Verification
 
-- `police-lights`: lint clean, `tests/unit/lights.test.js` 3 pass; unit 317 pass, e2e 62 pass and 4 skip; a close-up screenshot shows the bar on a level and a turned police car.
-- Not seen by a person in a real browser: how the bar looks at speed.
+- `title-align`: screenshots of the text and picture pages show the two lines in the same rows. Lint clean, unit 317 pass, e2e 62 pass and 4 skip.
+- The boot's loading picture is drawn 10 pixels lower (centred) than the title's picture; the boot goes on to the text page, so the two are never seen one after the other. Left as it is.
 
 ## Dead ends
 
@@ -98,7 +97,7 @@ Then (sent mid-task): heat =>3
 
 ## Next
 
-Merge the `police-lights` PR once green. Then candidate: a C64 roadmap note for #122 if the owner asks.
+Merge the `title-align` PR once green. Then candidate: a C64 roadmap note for #124 if the owner asks.
 
 ## Subagent files
 

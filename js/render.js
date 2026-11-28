@@ -404,6 +404,12 @@ const SCROLL =
 const SUNSET = new Image();
 SUNSET.src = new URL('../assets/title-sunset.png', import.meta.url).href;
 const SUNSET_H = 180;
+/**
+ * Where both title pages put the blinking call to start and the greetings, under the sunset picture, so neither
+ * moves when the pages change over.
+ */
+const TITLE_START_Y = SUNSET_H + 4,
+  TITLE_SCROLL_Y = SUNSET_H + 12;
 /** Whether the sunset picture has loaded. For the tests. */
 export const sunsetLoaded = () => SUNSET.complete && SUNSET.naturalWidth > 0;
 /** The greetings scrolling along a line of the title screen. */
@@ -419,8 +425,8 @@ function drawTitlePicture() {
   g.fillStyle = PAL[0];
   g.fillRect(0, 0, SW, SH);
   g.drawImage(SUNSET, 0, 0);
-  if (Math.floor(G.clock * 2) & 1) ctext(help().start, SUNSET_H + 4, 1);
-  scroller(SUNSET_H + 12);
+  if (Math.floor(G.clock * 2) & 1) ctext(help().start, TITLE_START_Y, 1);
+  scroller(TITLE_SCROLL_Y);
 }
 function drawTitle() {
   if (titlePage(G.clock - G.titleAt) === 'picture' && sunsetLoaded()) return drawTitlePicture();
@@ -456,8 +462,8 @@ function drawTitle() {
       text(u, w - o, 166, 7);
     }
   }
-  if (Math.floor(G.clock * 2) & 1) ctext(help().start, 176, 1);
-  scroller(188);
+  if (Math.floor(G.clock * 2) & 1) ctext(help().start, TITLE_START_Y, 1);
+  scroller(TITLE_SCROLL_Y);
 }
 /**
  * The boot's loading picture: black, and the sunset arriving a character row (8 pixels) at a time from the top,
