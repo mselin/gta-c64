@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Pedestrians and police on foot, and Big Honk.
 import {
+  BACKUP,
   DIRS,
   DISTRICTS,
   GRASS,
@@ -103,6 +104,25 @@ export function officerDown(p) {
       c.vx = DIRS[c.dir][0] * c.sp;
       c.vy = DIRS[c.dir][1] * c.sp;
     }
+}
+/**
+ * An officer on foot with the player in sight radios for backup (mselin/gta-c64#138): the nearest BACKUP.cars
+ * police cars with an officer at the wheel that are not chasing already give up their patrol and come, and the
+ * radio says where. Then no officer calls again for BACKUP.every seconds. With no car to send, nobody calls.
+ */
+export function callBackup(p) {
+  const near = G.cars
+    .filter((c) => c !== P.car && c.kind === KIND.police && c.driver && !c.dead && !c.flooded && c.ai !== 'cop')
+    .sort((a, b) => hyp(a.x - p.x, a.y - p.y) - hyp(b.x - p.x, b.y - p.y))
+    .slice(0, BACKUP.cars);
+  if (!near.length) return;
+  G.backupT = BACKUP.every;
+  msg('RADIO: FOOT PURSUIT IN ' + DISTRICTS[districtAt(p.x, p.y)] + '. REQUESTING BACKUP.');
+  for (const c of near) {
+    c.ai = 'cop';
+    c.vx = DIRS[c.dir][0] * c.sp;
+    c.vy = DIRS[c.dir][1] * c.sp;
+  }
 }
 /**
  * A punch: down on their back for KO.t seconds, then up and away. Half the heat of a kill. Big Honk cannot be
@@ -354,6 +374,7 @@ function updHonk(p, dt) {
 }
 export function updPeds(dt) {
   G.copAtWindow = false;
+  G.backupT = Math.max(0, G.backupT - dt);
   const pl = ppos();
   for (const p of G.peds.slice()) {
     p.anim += dt * p.spd * 0.15;
@@ -375,6 +396,8 @@ export function updPeds(dt) {
       p.dx = dx / d;
       p.dy = dy / d;
       if (d > 6 * PERSON) pedMove(p, p.dx * p.spd, p.dy * p.spd, dt);
+      // With the player in sight, and a hand free for the radio: not while swimming.
+      if (G.backupT <= 0 && d < NOTICE.foot && !waterAt(p.x, p.y)) callBackup(p);
       p.cd -= dt;
       // An officer swimming, in the canal or a fountain pool, has no hand free to shoot with, as the player has not.
       if (G.heat >= 3 && d < 95 && p.cd <= 0 && !waterAt(p.x, p.y)) {
@@ -439,10 +462,11 @@ export function updPeds(dt) {
   }
   // A moving car and the people it meets. From 30 px/s it runs over anyone whose shoulders touch its body, its
   // length and width turned with it, end to end. Slower, it does not run anyone over but nor does it roll through
-  // them: it pushes them out to its side, or, with a wall there, knocks them down.
+  // them: it pushes them out to its side, or, with a wall there, knocks them down. A flooded car, still drifting,
+  // does neither: it is dead in the water, and its driver is left swimming where it went down (mselin/gta-c64#137).
   for (const c of G.cars) {
     const sp = hyp(c.vx, c.vy);
-    if (sp < 1 || c.dead || (c.flooded && c.sink >= 1)) continue;
+    if (sp < 1 || c.dead || c.flooded) continue;
     for (const p of G.peds.slice()) {
       if (sp >= 30) {
         if (!inBody(c, p.x, p.y, HIT.body)) continue;

@@ -7,7 +7,7 @@ import { G, K, P, edge, resetState } from '../../js/state.js';
 import { mkCar, mkPed } from '../../js/entities.js';
 import { updPlayer } from '../../js/player.js';
 import { updPeds } from '../../js/peds.js';
-import { flood } from '../../js/cars.js';
+import { flood, updCars } from '../../js/cars.js';
 
 const DT = 1 / 60;
 // The canal block east of the first avenues: water from x = 816 to 944, quay on either side.
@@ -204,3 +204,29 @@ test('the driver of any other car gets out too', () => {
 test('an empty car that floods leaves nobody behind', () => {
   assert.equal(sinkWith(KIND.police, false).out.length, 0);
 });
+
+// mselin/gta-c64#137: a car that floods at speed drifts on, and must not run over the driver it has just left in
+// the water.
+for (const [kind, who] of [
+  [KIND.police, 'cop'],
+  [KIND.sedan, 'civ'],
+]) {
+  test(`a ${who === 'cop' ? 'police car' : 'car'} that floods at speed leaves its driver swimming, not run over`, () => {
+    G.heat = 0;
+    const c = mkCar(kind, MID_CANAL.x, MID_CANAL.y, 0);
+    c.driver = true;
+    c.ai = kind === KIND.police ? 'cop' : null;
+    c.vx = 80; // well over the 30 px/s that runs people over
+    G.cars.push(c);
+    for (let i = 0; i < 60 && !c.flooded; i++) updCars(DT);
+    assert.equal(c.flooded, true, 'it flooded');
+    assert.ok(Math.hypot(c.vx, c.vy) >= 30, 'and still drifts fast enough to run someone over');
+    const q = G.peds.find((p) => p.type === who);
+    assert.ok(q, 'the driver got out');
+    for (let i = 0; i < 30; i++) {
+      updCars(DT);
+      updPeds(DT);
+    }
+    assert.ok(G.peds.includes(q), 'still swimming half a second later');
+  });
+}
