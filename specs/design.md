@@ -649,12 +649,23 @@ who is not knocked down):
   - **No crime:** a knock the police car drove into is no crime of the player's; one where the player was going
     at it harder still is (the crime table above).
   - **On foot:** the player on foot is not run down; officers get out as below once both cars are slow.
-- **Lights** (mselin/gta-c64#122): a police car shows a light bar across its roof, turning with the car: light red
-  (10) on one side and light blue (14) on the other, the two halves swapping 6 times a second (`LIGHTS` in
-  `js/config.js`, `copLights` in `js/cars.js`).
-  - **When:** on a chasing car while heat is above 0; from heat 3, on every police car with an officer at the
-    wheel, patrols too.
-  - **Never:** on a wreck, an empty police car, or a police car the player is driving.
+- **Lights and siren** (mselin/gta-c64#122, #130): a police car shows a light bar across its roof, turning with the
+  car: light red (10) on one side and light blue (14) on the other, the two halves swapping 6 times a second
+  (`LIGHTS` in `js/config.js`, `copLights` and `copLightsStep` in `js/cars.js`). Each police car has one switch
+  for its lights and siren together.
+  - **On:** the police switch it on in a chasing car while heat is above 0, and from heat 3 in every police car
+    with an officer at the wheel, patrols too.
+  - **Stays on:** with the officer out of the car too.
+  - **Off:** when the car floods, for good; or when it cools down: the heat below 3 and the player more than the
+    distance a chasing car notices them at (`NOTICE.car`) from it. With the heat at 0 it goes off wherever the
+    player is. A wreck shows no lights.
+  - **The siren** wails while the police are close (as below), or a police car with its switch on is within
+    `NOTICE.car` of the player. Only the police close set the border flashing.
+  - **The player's own:** at the wheel of a police car, the horn button (Space, or the gun button on a touch
+    screen) is the switch, in place of the horn, at any heat, and the police do not touch it while the player
+    drives. On, the game says `SIREN ON. TRAFFIC LAWS ARE NOW MORE OF A SUGGESTION.`; off,
+    `SIREN OFF. BACK TO BEING A REGULAR CRIMINAL.` (`SIREN_ON`, `SIREN_OFF` in `js/config.js`). Left on when the
+    player gets out, it stays on and cools down as above. In any other car the button is still the horn.
 - **Officers on foot:** when a chasing car and the player are both slower than 30 px/s within 36 pixels of
   each other, an officer gets out, up to four on foot at once. While heat is above 0 (`updPeds` in `js/peds.js`):
   - **Pace:** an officer walks at 47 × PERSON px/s (`PACE.cop` in `js/config.js`): 23.5 at the default scale,

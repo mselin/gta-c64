@@ -21,6 +21,7 @@ import { G, P, forDifficulty, msg, ppos } from './state.js';
 import { down } from './player.js';
 import { reported, seenBy } from './cams.js';
 import { heliOver } from './heli.js';
+import { copLights } from './cars.js';
 
 let district = '';
 let newsT = 12;
@@ -77,6 +78,10 @@ export function policeAbout(p = ppos()) {
     }
   return { chase, foot, patrol };
 }
+/** Whether a police car with its siren on is within NOTICE.car of `p`: the player's own, or one left empty. */
+function sirenNear(p) {
+  return G.cars.some((c) => copLights(c) && hyp(c.x - p.x, c.y - p.y) < NOTICE.car);
+}
 /** Whether any of the police are about the player (policeAbout): what decides if they take the weapons. */
 export function policeNear() {
   const a = policeAbout();
@@ -120,15 +125,16 @@ export function updHeat(dt) {
         msg(G.heat ? 'HEAT DROPPING. THEY FOUND A BIGGER FISH.' : 'HEAT GONE. THE CASE HAS BEEN "MISFILED".');
       }
     }
-    if (near) {
-      G.sirenT -= dt;
-      if (G.sirenT <= 0) {
-        G.sirenT = 0.7;
-        tone(620, 620, 0.33, 'square', 0.07);
-        tone(830, 830, 0.33, 'square', 0.07, 0.35);
-      }
-    } else G.sirenT = 0; // out of earshot: it starts afresh when they are back
   }
+  // The siren wails while the police are close, or a police car with its siren on is (the player's own too).
+  if ((G.heat > 0 && near) || (G.screen === 'play' && sirenNear(p))) {
+    G.sirenT -= dt;
+    if (G.sirenT <= 0) {
+      G.sirenT = 0.7;
+      tone(620, 620, 0.33, 'square', 0.07);
+      tone(830, 830, 0.33, 'square', 0.07, 0.35);
+    }
+  } else G.sirenT = 0; // out of earshot: it starts afresh when they are back
   // The siren, and the border flashing with it, only while the police are close in play.
   G.siren = G.heat > 0 && near && G.screen === 'play';
   // Arrested at the wheel: boxed in by chasing cars for BUST.boxed seconds on end, or an officer at the window for
