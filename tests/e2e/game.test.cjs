@@ -175,7 +175,12 @@ test('an arrest with no money ends the game; N returns to the title for a fresh 
 
 test('the game-over screen ignores keys for a moment, then Y starts a new game', async () => {
   await game.start();
-  await game.read((s) => s.down('busted'));
+  // Busted, the game waits 3.2 s of game time before the end screen, and on a slow machine game time runs slow
+  // (a frame counts at most 0.05 s). That wait is not what is tested here, so cut it short.
+  await game.read((s) => {
+    s.down('busted');
+    s.G.downT = 0.1;
+  });
   await game.until((s) => s.G.screen === 'over');
   await game.press('KeyY');
   await game.wait(200);
@@ -259,9 +264,18 @@ test('Big Honk is in the city, drawn pixel for pixel as figures.js has him, and 
     s.G.cars = [];
     Object.assign(s.P, { x: h.x - 30, y: h.y, a: 0, car: null, ammo: 5 });
   });
-  await game.wait(1500); // for the view to settle on the player
+  // The view eases onto the player in game time, which on a slow machine is slower than the clock: wait until it
+  // has stopped moving, not for a time.
+  await game.until((s) => {
+    const at = `${s.G.camX.toFixed(3)},${s.G.camY.toFixed(3)}`,
+      still = s.camSeen === at;
+    s.camSeen = at;
+    return still;
+  }, 20000);
   // Where he is on the screen: ZOOM screen pixels to a city pixel, as render.js works it out. He keeps his size.
-  const shot = await game.page.evaluate((zoom) => {
+  const shot = await game.page.evaluate(async (zoom) => {
+    // Two frames, so the canvas shows the view as it is now.
+    for (let i = 0; i < 2; i++) await new Promise((r) => window.requestAnimationFrame(r));
     const s = window.sleazeburg,
       h = s.G.peds.find((p) => p.type === 'honk'),
       sx = 32 + Math.round(h.x * zoom) - Math.round(s.G.camX * zoom) - 12,

@@ -10,19 +10,19 @@ it lives (for example "the PRIVATE_TERMS Actions secret"), never by its value.
 
 ## Task
 
-When a cop is shot, driven over or knifed, there should be officer down status shown, and radioed to other cops. If some other officer is there to see it happen.
+Harden the flaky WebKit tests to wait on game state
 
 ## Plan
 
-1. Issue #132 (Feature). **Done.**
-2. `officerDown(p)` in `js/peds.js`, called from `killPed` for a cop the player killed: witness check, banner, radio line, heat floor 3 via `crime(n, atLeast)`, manned police cars to `ai = 'cop'`. `OFFICER_DOWN` in `js/config.js`. Check: `tests/unit/officer-down.test.js`, lint, unit, e2e. **Done.**
-3. Design: crime table and "Officer down". **Done.**
-4. One PR closing #132, merged when green.
+1. Issue #134 (Implementation). **Done.**
+2. Big Honk test (`tests/e2e/game.test.cjs`): wait until the camera stops moving, read the canvas after two fresh frames. Game-over test: cut the 3.2 s bust pause short (`G.downT`), since it is not what is tested. Check: both pass 3 runs locally, full e2e. **Done.**
+3. One PR closing #134, merged when green.
 
 ## Established
 
 - **#118, read as:** "go to jail" = the bust rules. Short of $500: the police station and the fifth; with $0, the jail ending (BUSTED AND BROKE, `js/endings.js`). `lastDown()` stays 'dead' so the banner and Discord presence say flatlined.
 - **#119, ramming:** before it, a chasing car already coasted into a stopped car (about 10 hp), but eased off within 24 px and at wide angles. The fix: from heat 3 full throttle, aim ahead, and when pressed against the car with the gap not closing (speed reads high while pinned, so it watches the gap) drop back to 70 px and charge. Behind a moving car it brakes rather than reverses. Measured on a straight road, player at 40 px/s: 4 knocks (~20 hp each) in 6 s against 1 on main. A police ram is no longer the player's crime (it cost 9 points before).
+- **#134, the cause:** a frame counts at most 0.05 s of game time (`js/main.js`), so on a slow CI runner (WebKit on macOS) game time runs slower than the clock. The Big Honk test waited 1.5 s on the clock for the camera, which eases in game time; the game-over test waited 8 s for a 3.2 s game-time pause. Both failed once on #133 and passed on rerun.
 - **#132, read as:** "shown" = a banner, OFFICER DOWN; "radioed" = the message line names the district and every manned police car chases. The witness distances are the ones the police notice the player at (`NOTICE.foot`, `NOTICE.car`). Heat floor 3, the level where patrols switch their lights on and ram. Shot, run over and knifed all reach `killPed(p, true)`; kills by others (`byPlayer` false) do not count.
 - **#128:** `flood()` used to clear `c.driver` and the driver vanished. Swimming peds already head for `nearestLand` (`js/peds.js`), so the new ped only needs pushing into `G.peds`. A wreck's driver is already gone (`driver` false), so it leaves nobody.
 - **#130, read as:** one switch for lights and siren together; the horn button is the switch in a police car (keeps the touch pad as it is). "Low enough" = below `LIGHTS.heat` (3), the level that turns patrols on; "not in sight" = farther than `NOTICE.car`. A wreck stays dark (it was already). The border flash still means only the police close.
@@ -83,7 +83,8 @@ When a cop is shot, driven over or knifed, there should be officer down status s
 
 - gta-c64 #120 (merged, #118): `PENALTY` in `js/config.js`; `unpaid` in `js/player.js`; `tests/unit/unpaid.test.js`; design "Wasted or busted".
 - gta-c64 #121 (merged, #119): `RAM` in `js/config.js`; ramming and back-off in `copAI`, and no crime for a police ram in `updCars` (`js/cars.js`); `tests/unit/ram.test.js`; design "The response" and the crime table.
-- gta-c64, branch `officer-down` (#132): `officerDown` in `js/peds.js`; `OFFICER_DOWN` in `js/config.js`; `tests/unit/officer-down.test.js`; design.
+- gta-c64, branch `harden-webkit-e2e` (#134): two tests in `tests/e2e/game.test.cjs`.
+- gta-c64 #133 (merged, #132): `officerDown` in `js/peds.js`; `OFFICER_DOWN` in `js/config.js`; `tests/unit/officer-down.test.js`; design.
 - gta-c64 #129 (merged, #128): `flood()` in `js/cars.js`; three tests in `tests/unit/swimming.test.js`; design "Flooding".
 - gta-c64 #131 (merged, #130): `copLights`, `copLightsStep`, `flood` in `js/cars.js`; the switch in `js/player.js`; `sirenNear` in `js/heat.js`; `SIREN_ON`/`SIREN_OFF` in `js/config.js`; help and `index.html`; tests `lights`, `siren-switch`; design and touch spec.
 - gta-c64 #127 (merged, #126) (#126): `crime(n, atLeast)` in `js/heat.js`, `enterCar` in `js/player.js`, `STOLEN_CRUISER_HEAT` doc in `js/config.js`, tests in `tests/unit/carjack.test.js`, design.
@@ -91,10 +92,9 @@ When a cop is shot, driven over or knifed, there should be officer down status s
 - gta-c64 #123 (merged, #122): `LIGHTS`, `copLights`, the bar in `js/render.js`, `tests/unit/lights.test.js`, design "The response".
 - Sleazeburg64 #122 (merged): roadmap notes for #120 and #121. Sleazeburg64 #124: the classic-only note (issue Sleazeburg64#123).
 
-
 ## Verification
 
-- `officer-down`: lint clean, unit 337 pass after merging main, e2e 62 pass and 4 skip.
+- `harden-webkit-e2e`: lint clean; the two tests pass 3 runs of 3 in Chromium; full e2e 62 pass and 4 skip. WebKit is not installed locally, so WebKit is checked by CI only.
 
 ## Dead ends
 
@@ -104,7 +104,7 @@ When a cop is shot, driven over or knifed, there should be officer down status s
 
 ## Next
 
-Merge the `officer-down` PR (#132) once green. Candidates: C64 roadmap notes for #126, #128, #130, #132 if the owner asks.
+Merge the `harden-webkit-e2e` PR (#134) once green. Sleazeburg64 #130 (roadmap notes for #127, #129, #131, #133) merges when green.
 
 ## Subagent files
 
