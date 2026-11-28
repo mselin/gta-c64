@@ -3,7 +3,7 @@
 // down does, then get up. A police car's driver is a police officer.
 import { test, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { KIND, KO, MW, WALK } from '../../js/config.js';
+import { HT, KIND, KO, MW, STOLEN_CRUISER_HEAT, WALK } from '../../js/config.js';
 import { genMap, map } from '../../js/world.js';
 import { G, K, P, carBodyAt, edge, resetState } from '../../js/state.js';
 import { mkCar } from '../../js/entities.js';
@@ -70,4 +70,28 @@ test('a car with nobody in it gives up nobody', () => {
   takeIt();
   assert.equal(P.car, c);
   assert.equal(G.peds.length, 0);
+});
+
+test('taking a police car from its officer puts the heat straight up to 2', () => {
+  withDriver(KIND.police);
+  takeIt();
+  assert.equal(G.heat, STOLEN_CRUISER_HEAT);
+  assert.equal(G.heatPts, HT[STOLEN_CRUISER_HEAT]);
+  assert.match(G.msgTxt, /COMPANY CAR/, "the officer's line has the last word");
+});
+
+test('with more heat already, a police car adds its 16 points and the heat does not drop', () => {
+  withDriver(KIND.police);
+  G.heatPts = 50;
+  G.heat = 2;
+  takeIt();
+  assert.equal(G.heatPts, 66);
+  assert.equal(G.heat, 3);
+});
+
+test('any other car is still 4 points, with no level of its own', () => {
+  withDriver(KIND.sedan);
+  takeIt();
+  assert.equal(G.heatPts, 4);
+  assert.equal(G.heat, 0);
 });

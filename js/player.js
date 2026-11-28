@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // The player on foot and at the wheel: movement, weapons, getting in and out of cars, dying and getting arrested.
-import { DIRS, HIT, JACK, KIND, KO, MELEE, PACE, PENALTY, PERSON, ZOOM } from './config.js';
+import { DIRS, HIT, JACK, KIND, KO, MELEE, PACE, PENALTY, PERSON, STOLEN_CRUISER_HEAT, ZOOM } from './config.js';
 import { angDiff, clamp, hyp, pick } from './util.js';
 import { COPS, HOSP, footClear, waterAt, foot } from './world.js';
 import { noise, sfx } from './audio.js';
@@ -131,7 +131,9 @@ function enterCar() {
     G.peds.push(q);
     scare(q.x, q.y, 60, 2);
     if (onScreen(q.x, q.y, 0)) pop(q.x, q.y - 8, 'OOF', 10);
-    crime(c.kind === KIND.police ? 16 : 4);
+    // Taking a police car from its officer: the heat goes straight up to at least STOLEN_CRUISER_HEAT.
+    if (c.kind === KIND.police) crime(16, STOLEN_CRUISER_HEAT);
+    else crime(4);
     msg(c.kind === KIND.police ? 'OFFICER: "THAT IS A COMPANY CAR!"' : pick(JACK));
   }
   c.vx = c.ai === 'traffic' ? DIRS[c.dir][0] * c.sp : c.vx;

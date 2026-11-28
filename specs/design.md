@@ -558,7 +558,7 @@ Heat is in `js/heat.js`, and the police in `js/spawner.js` and `js/cars.js`.
 |---|---|
 | Killing a police officer | 28 |
 | Killing anyone else | 6 |
-| Taking a police car from its driver | 16 (heat 1) |
+| Taking a police car from its driver | 16, and the heat goes up to at least 2 (mselin/gta-c64#126) |
 | Taking any other car from its driver | 4 |
 | Ramming a police car with an officer in it (not one that rammed the player) | 9 |
 | Ramming another car with a driver | 2 |
@@ -695,6 +695,9 @@ and no police about:
   - **Wasted with no police about**, in a crash or a car blowing up: the player keeps the knife and the ammo.
 
 **A stolen police car.** The police know their own cruisers, and know the player is not one of them:
+- **Taken from its officer** (mselin/gta-c64#126): the heat goes straight up to 2, with the one announcement, as
+  well as being the crime worth 16 points (the table above). With heat 2 already, it adds the 16; a GAGGLE camera
+  that sees it reports it as any crime. An empty police car taken is no crime, and the rule below covers it.
 - **The rule:** driving a police car with heat below 2, the moment a chasing car, an officer on foot or a patrol
   car notices it (the distances above), the heat goes up to 2. The game says "THE COPS KNOW THAT CRUISER. THEY
   DO NOT KNOW YOU."

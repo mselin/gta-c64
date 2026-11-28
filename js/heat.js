@@ -32,12 +32,15 @@ export function resetHeat() {
   newsT = 12;
   paintCd = 0;
 }
-/** A crime by the player, worth `n` points of heat; more if a GAGGLE camera sees them do it (js/cams.js). */
-export function crime(n) {
+/**
+ * A crime by the player, worth `n` points of heat; more if a GAGGLE camera sees them do it (js/cams.js). With
+ * `atLeast`, the heat goes up to at least that level as well, announced once.
+ */
+export function crime(n, atLeast = 0) {
   const p = ppos(),
     cam = seenBy(p.x, p.y);
   if (cam) n += reported(cam, n);
-  addHeat(n);
+  addHeat(Math.max(n, HT[atLeast] - G.heatPts));
 }
 /** `n` more points of heat, and the level they make, announced if it went up. */
 function addHeat(n) {
