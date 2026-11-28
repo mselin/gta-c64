@@ -2,12 +2,16 @@
 // Pedestrians and police on foot, and Big Honk.
 import {
   DIRS,
+  DISTRICTS,
   GRASS,
   HIT,
   HONK,
+  KIND,
   KNIFE,
   KO,
   LOT,
+  NOTICE,
+  OFFICER_DOWN,
   PAL,
   PLAZA,
   ROAD,
@@ -17,9 +21,9 @@ import {
   PERSON,
 } from './config.js';
 import { R, hyp } from './util.js';
-import { decals, nearestLand, solidAt, tileAt, wallAt, waterAt, foot } from './world.js';
+import { decals, districtAt, nearestLand, solidAt, tileAt, wallAt, waterAt, foot } from './world.js';
 import { sfx } from './audio.js';
-import { G, P, inBody, isRider, msg, onScreen, pop, ppos, carBodyAt } from './state.js';
+import { G, P, bigText, inBody, isRider, msg, onScreen, pop, ppos, carBodyAt } from './state.js';
 import { crime } from './heat.js';
 import { down } from './player.js';
 import { ARM_OUT_T, SHOOT } from './figures.js';
@@ -56,7 +60,8 @@ export function killPed(p, byPlayer, from = null) {
   if (!waterAt(p.x, p.y)) stain(p);
   if (onScreen(p.x, p.y, 10)) sfx.squish();
   if (byPlayer) {
-    crime(p.type === 'cop' ? 28 : 6);
+    if (p.type === 'cop') officerDown(p);
+    else crime(6);
     if (G.job && G.job.def.type === 'kill' && isRider(p)) {
       G.job.n++;
       pop(p.x, p.y - 8, G.job.n + '/' + G.job.def.n, 7);
@@ -69,6 +74,35 @@ export function killPed(p, byPlayer, from = null) {
         G.pickups.push({ x: p.x, y: p.y, type: 'knife', temp: 20, t: 0 });
     }
   }
+}
+/**
+ * An officer the player has killed: shot, run over or knifed (mselin/gta-c64#132). Seen by another officer, on
+ * foot within NOTICE.foot or at the wheel of a police car within NOTICE.car, it is OFFICER DOWN: a banner, the
+ * call on the radio, the heat up to at least OFFICER_DOWN.heat, and every police car with an officer in it on
+ * the way. Unseen, it is the crime and no more.
+ */
+export function officerDown(p) {
+  const seen =
+    G.peds.some((q) => q !== p && q.type === 'cop' && !(q.ko > 0) && hyp(q.x - p.x, q.y - p.y) < NOTICE.foot) ||
+    G.cars.some(
+      (c) =>
+        c !== P.car &&
+        c.kind === KIND.police &&
+        c.driver &&
+        !c.dead &&
+        !c.flooded &&
+        hyp(c.x - p.x, c.y - p.y) < NOTICE.car,
+    );
+  crime(OFFICER_DOWN.crime, seen ? OFFICER_DOWN.heat : 0);
+  if (!seen) return;
+  bigText('OFFICER DOWN', OFFICER_DOWN.sub, 2, 2.5);
+  msg('RADIO: OFFICER DOWN IN ' + DISTRICTS[districtAt(p.x, p.y)] + '. ALL UNITS, ALL OF THEM.');
+  for (const c of G.cars)
+    if (c !== P.car && c.kind === KIND.police && c.driver && !c.dead && !c.flooded && c.ai !== 'cop') {
+      c.ai = 'cop';
+      c.vx = DIRS[c.dir][0] * c.sp;
+      c.vy = DIRS[c.dir][1] * c.sp;
+    }
 }
 /**
  * A punch: down on their back for KO.t seconds, then up and away. Half the heat of a kill. Big Honk cannot be
