@@ -1,6 +1,20 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // The player on foot and at the wheel: movement, weapons, getting in and out of cars, dying and getting arrested.
-import { DIRS, HIT, JACK, KIND, KO, MELEE, PACE, PENALTY, PERSON, STOLEN_CRUISER_HEAT, ZOOM } from './config.js';
+import {
+  DIRS,
+  HIT,
+  JACK,
+  KIND,
+  KO,
+  MELEE,
+  PACE,
+  PENALTY,
+  PERSON,
+  SIREN_OFF,
+  SIREN_ON,
+  STOLEN_CRUISER_HEAT,
+  ZOOM,
+} from './config.js';
 import { angDiff, clamp, hyp, pick } from './util.js';
 import { COPS, HOSP, footClear, waterAt, foot } from './world.js';
 import { noise, sfx } from './audio.js';
@@ -244,8 +258,16 @@ export function updPlayer(dt) {
     P.y = c.y;
     P.a = c.a;
     if (edge.fire) {
-      sfx.horn();
-      scare(c.x, c.y, 60, 1.5);
+      if (c.kind === KIND.police) {
+        // In a police car the horn button is the switch for the siren and the lights (mselin/gta-c64#130). It
+        // stays where it is left, should the player get out and back in.
+        c.siren = !c.siren;
+        sfx.pick();
+        msg(c.siren ? SIREN_ON : SIREN_OFF);
+      } else {
+        sfx.horn();
+        scare(c.x, c.y, 60, 1.5);
+      }
     }
     if (edge.use) exitCar();
     if (c.burn > 0 && !c.warned) {

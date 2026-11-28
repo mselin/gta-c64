@@ -200,6 +200,9 @@ export const RAM = { heat: 3, lead: 0.5, stall: 0.3, back: 1.5, runup: 70, drop:
  * `heat` on every police car with an officer at the wheel, patrols too. The two halves swap `rate` times a second.
  */
 export const LIGHTS = { heat: 3, rate: 6 };
+/** What the player is told when they switch a police car's siren and lights on, and off. */
+export const SIREN_ON = 'SIREN ON. TRAFFIC LAWS ARE NOW MORE OF A SUGGESTION.';
+export const SIREN_OFF = 'SIREN OFF. BACK TO BEING A REGULAR CRIMINAL.';
 export const NOTICE = {}; // car (chasing), foot (an officer), patrol: set by setZoom
 /**
  * Taking a police car from its officer, or driving one where the police can see it: the heat goes up to at least
