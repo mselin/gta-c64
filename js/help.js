@@ -10,7 +10,7 @@ export const HELP = {
     // The title screen: five lines, each at most 34 characters from where they start.
     controls: [
       'ARROWS / WASD   WALK - DRIVE',
-      'SPACE           FIRE - HORN',
+      'SPACE           FIRE - HORN/SIREN',
       'E / ENTER       "BORROW" CAR',
       'P PAUSE         I INFO - CREDITS',
       'M MUSIC ON/OFF  R STATION  N NEXT',
@@ -27,7 +27,7 @@ export const HELP = {
     controls: [
       'HOLD A FINGER   WALK OR DRIVE',
       'ON THE SCREEN   TOWARDS IT',
-      'GUN BUTTON      FIRE - HORN',
+      'GUN BUTTON      FIRE - HORN/SIREN',
       'CAR BUTTON      "BORROW" CAR',
       'I BUTTON        INFO - CREDITS',
     ],

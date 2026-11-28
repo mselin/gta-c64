@@ -11,6 +11,7 @@ import {
   KIND,
   LOT,
   NB,
+  NOTICE,
   PAL,
   PI,
   PLAZA,
@@ -123,6 +124,7 @@ export function sinkStep(c, dt) {
 export function flood(c) {
   if (c.flooded) return;
   c.flooded = true;
+  c.siren = false; // under water, the lights and the siren are done for
   c.sink = 0;
   // Water puts a fire out. A wreck floods and sinks like anything else.
   c.burn = 0;
@@ -486,12 +488,25 @@ function copAI(c, dt) {
  * otherwise the nearest clear spot round the car. Null if the car is completely boxed in.
  */
 /**
- * Whether a police car's lights flash: a chasing car while there is any heat, and from LIGHTS.heat every police car
- * an officer drives. Not a wreck, an empty car, or one the player has taken.
+ * Whether a police car's lights flash, and its siren wails: its switch, `c.siren` (mselin/gta-c64#122, #130). Not
+ * on a wreck, nor once it has flooded.
  */
 export function copLights(c) {
-  if (c.kind !== KIND.police || c.dead || c === P.car || G.heat <= 0) return false;
-  return c.ai === 'cop' || (c.driver && G.heat >= LIGHTS.heat);
+  return c.kind === KIND.police && !c.dead && !c.flooded && !!c.siren;
+}
+/**
+ * The police switch a police car's lights and siren on: a chasing car while there is any heat, and from
+ * LIGHTS.heat every police car an officer drives. Once on they stay on, with the officer out of the car too,
+ * until it floods or they cool down: the heat below LIGHTS.heat and the player more than NOTICE.car away from it.
+ * The car the player drives is theirs to switch (updPlayer in js/player.js).
+ */
+export function copLightsStep(c) {
+  if (c.kind !== KIND.police || c.dead || c.flooded || c === P.car) return;
+  if (G.heat > 0 && (c.ai === 'cop' || (c.driver && G.heat >= LIGHTS.heat))) c.siren = true;
+  else if (c.siren && G.heat < LIGHTS.heat) {
+    const p = ppos();
+    if (G.heat <= 0 || hyp(c.x - p.x, c.y - p.y) > NOTICE.car) c.siren = false;
+  }
 }
 
 export function sidePos(c) {
@@ -553,6 +568,7 @@ export function updCars(dt) {
   for (const c of G.cars) {
     sinkStep(c, dt);
     alarmStep(c, dt);
+    copLightsStep(c);
     if (c.dead) {
       if (hyp(c.vx, c.vy) > 2) carPhys(c, 0, 0, dt);
       else c.w = 0;
