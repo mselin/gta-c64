@@ -10,19 +10,20 @@ it lives (for example "the PRIVATE_TERMS Actions secret"), never by its value.
 
 ## Task
 
-title screen alignments are off when the title screen changes from the image one to text one and vice versa
+Lets make the heat rise automatically to two when you carjack a police car.
 
 ## Plan
 
-1. Issue #124 (Implementation). **Done.**
-2. One pair of positions for the call to start and the greetings on both title pages (`TITLE_START_Y`, `TITLE_SCROLL_Y` in `js/render.js`). Check: screenshots of both pages, lint, unit, e2e. **Done.**
-3. Design "The two pages", **Under it**. **Done.**
-4. One PR closing #124, merged when green.
+1. Issue #126 (Feature). **Done.**
+2. `crime(n, atLeast)` in `js/heat.js`: the points, or enough for level `atLeast`, whichever is more, in one `addHeat` (one announcement). `enterCar` in `js/player.js` calls `crime(16, STOLEN_CRUISER_HEAT)` for a police car. Check: `tests/unit/carjack.test.js`. **Done.**
+3. Design: the crime table and "A stolen police car". **Done.**
+4. One PR closing #126, merged when green.
 
 ## Established
 
 - **#118, read as:** "go to jail" = the bust rules. Short of $500: the police station and the fifth; with $0, the jail ending (BUSTED AND BROKE, `js/endings.js`). `lastDown()` stays 'dead' so the banner and Discord presence say flatlined.
 - **#119, ramming:** before it, a chasing car already coasted into a stopped car (about 10 hp), but eased off within 24 px and at wide angles. The fix: from heat 3 full throttle, aim ahead, and when pressed against the car with the gap not closing (speed reads high while pinned, so it watches the gap) drop back to 70 px and charge. Behind a moving car it brakes rather than reverses. Measured on a straight road, player at 40 px/s: 4 knocks (~20 hp each) in 6 s against 1 on main. A police ram is no longer the player's crime (it cost 9 points before).
+- **#126, read as:** "carjack" is taking a police car from its officer (`c.driver`); an empty cruiser is no crime and keeps the noticed-by-police rule. The 16 points stay (cameras report on them); the level is a floor. Before, a carjack gave heat 1 and the cruiser rule raised it to 2 only once police noticed, and the thrown-out officer lies KO for a while first.
 - **#124, the cause:** the text page drew the call to start and the greetings at y 176 and 188, the picture page at 184 and 192 (under the 180-pixel picture). Both now use the picture's places; the text page's music line ends at 174, so there is room.
 - **#122, read as:** "when chasing or heat is on" plus "heat =>3": chasing cars flash with any heat (as the old two-square flasher did); from heat 3 patrols with an officer flash too. The old flasher was two axis-aligned squares and easy to miss, so it became a rotated roof bar.
 - **Test note:** `updCars` does not move the player's car (`js/player.js` does), so a unit test of a moving player car moves it by hand.
@@ -79,15 +80,15 @@ title screen alignments are off when the title screen changes from the image one
 
 - gta-c64 #120 (merged, #118): `PENALTY` in `js/config.js`; `unpaid` in `js/player.js`; `tests/unit/unpaid.test.js`; design "Wasted or busted".
 - gta-c64 #121 (merged, #119): `RAM` in `js/config.js`; ramming and back-off in `copAI`, and no crime for a police ram in `updCars` (`js/cars.js`); `tests/unit/ram.test.js`; design "The response" and the crime table.
-- gta-c64, branch `title-align` (#124): `TITLE_START_Y`, `TITLE_SCROLL_Y` in `js/render.js`; design "The two pages".
+- gta-c64, branch `carjack-police-heat` (#126): `crime(n, atLeast)` in `js/heat.js`, `enterCar` in `js/player.js`, `STOLEN_CRUISER_HEAT` doc in `js/config.js`, tests in `tests/unit/carjack.test.js`, design.
+- gta-c64 #125 (merged, #124): `TITLE_START_Y`, `TITLE_SCROLL_Y` in `js/render.js`; design "The two pages".
 - gta-c64 #123 (merged, #122): `LIGHTS`, `copLights`, the bar in `js/render.js`, `tests/unit/lights.test.js`, design "The response".
 - Sleazeburg64 #122 (merged): roadmap notes for #120 and #121. Sleazeburg64 #124: the classic-only note (issue Sleazeburg64#123).
 
 
 ## Verification
 
-- `title-align`: screenshots of the text and picture pages show the two lines in the same rows. Lint clean, unit 317 pass, e2e 62 pass and 4 skip.
-- The boot's loading picture is drawn 10 pixels lower (centred) than the title's picture; the boot goes on to the text page, so the two are never seen one after the other. Left as it is.
+- `carjack-police-heat`: lint clean; carjack and stolen-cruiser tests 14 pass. Unit 320 pass, e2e 62 pass and 4 skip.
 
 ## Dead ends
 
@@ -97,7 +98,7 @@ title screen alignments are off when the title screen changes from the image one
 
 ## Next
 
-Merge the `title-align` PR once green. Then candidate: a C64 roadmap note for #124 if the owner asks.
+Merge the `carjack-police-heat` PR once green. Then candidate: a C64 roadmap note for #126 if the owner asks.
 
 ## Subagent files
 
