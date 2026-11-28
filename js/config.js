@@ -205,6 +205,11 @@ export const LIGHTS = { heat: 3, rate: 6 };
  * it goes up to at least, and what the banner says under OFFICER DOWN.
  */
 export const OFFICER_DOWN = { crime: 28, heat: 3, sub: 'ALL UNITS RESPOND. THIS TIME IT IS PERSONAL.' };
+/**
+ * An officer on foot who has the player in sight calls for backup (mselin/gta-c64#138): the nearest `cars` police
+ * cars with an officer at the wheel and not already chasing come, and the next call can come `every` seconds later.
+ */
+export const BACKUP = { cars: 2, every: 15 };
 /** What the player is told when they switch a police car's siren and lights on, and off. */
 export const SIREN_ON = 'SIREN ON. TRAFFIC LAWS ARE NOW MORE OF A SUGGESTION.';
 export const SIREN_OFF = 'SIREN OFF. BACK TO BEING A REGULAR CRIMINAL.';

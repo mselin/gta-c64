@@ -439,6 +439,8 @@ outside the rim are plaza, to walk, drive and shoot across. Passers-by and bulle
   - Traffic, a parked car or a police car is no one's any more. **Its driver**, if it had one, gets out into the
     water where it went down and swims for the nearest land like anyone in the water: a police officer from a
     police car, a civilian from any other (mselin/gta-c64#128). An empty car leaves nobody.
+  - It runs nobody over, however fast it still drifts, and pushes nobody aside: it is dead in the water. (Before
+    mselin/gta-c64#137 a car that went in at speed ran over the driver it had just left in the water.)
   - **The player** in it is left in the water where it went down, swimming, with the message
     `THE CAR IS GONE. SWIM FOR IT. THE WARRANTY DOES NOT COVER THIS.` If it was a job's car, the job fails.
   - Nobody can get into it again.
@@ -673,6 +675,15 @@ who is not knocked down):
   - **Way:** straight at the player, the shortest line, and stops walking within 6 × PERSON of them.
   - **Arrest on foot:** an officer who is not knocked down arrests a player on foot the moment they are within
     7 × PERSON of each other, with no count. A player at the wheel is arrested only as below.
+- **Backup** (mselin/gta-c64#138, `callBackup` in `js/peds.js`, `BACKUP` in `js/config.js`): an officer on foot
+  who is not knocked down, with heat above 0 and the player within `NOTICE.foot`, radios for backup. Not while
+  swimming: no hand free for the radio.
+  - **Who comes:** the 2 police cars nearest the officer with an officer at the wheel that are not chasing already
+    (not a wreck, not flooded, not the player's). They give up their patrol and chase the player.
+  - **The radio:** the message line says `RADIO: FOOT PURSUIT IN <DISTRICT>. REQUESTING BACKUP.`, the district
+    where the officer is.
+  - **How often:** after a call, no officer calls again for 15 seconds. With no car to send, nobody calls and the
+    radio stays quiet.
 - **Officers shoot** from heat 3, at the player within 95 pixels, every 1.1 to 1.7 seconds, but not while they
   are swimming, in the canal or a fountain pool.
 - **Boxed in:** if the player's car is slower than 12 px/s with a chasing car within 24 pixels, the player is
