@@ -54,8 +54,8 @@ As a player on a phone, I press the action buttons with my other thumb while sti
 2. **Given** I am steering with one finger and firing with another, **when** I lift the firing finger, **then** I
    keep steering.
 3. **Given** I am on foot, **then** the fire button shows a gun and there is no handbrake button.
-4. **Given** I am in a car, **then** the fire button shows a horn, pressing it sounds the horn without firing, and
-   a handbrake button is shown.
+4. **Given** I am in a car, **then** the fire button shows a horn, pressing it sounds the horn without firing (in a
+   police car it switches the siren and lights instead, mselin/gta-c64#130), and a handbrake button is shown.
 
 ### Story 3: recognise the buttons by their pictures (priority 2)
 

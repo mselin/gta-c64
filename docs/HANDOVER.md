@@ -24,6 +24,7 @@ When a cop is shot, driven over or knifed, there should be officer down status s
 - **#118, read as:** "go to jail" = the bust rules. Short of $500: the police station and the fifth; with $0, the jail ending (BUSTED AND BROKE, `js/endings.js`). `lastDown()` stays 'dead' so the banner and Discord presence say flatlined.
 - **#119, ramming:** before it, a chasing car already coasted into a stopped car (about 10 hp), but eased off within 24 px and at wide angles. The fix: from heat 3 full throttle, aim ahead, and when pressed against the car with the gap not closing (speed reads high while pinned, so it watches the gap) drop back to 70 px and charge. Behind a moving car it brakes rather than reverses. Measured on a straight road, player at 40 px/s: 4 knocks (~20 hp each) in 6 s against 1 on main. A police ram is no longer the player's crime (it cost 9 points before).
 - **#132, read as:** "shown" = a banner, OFFICER DOWN; "radioed" = the message line names the district and every manned police car chases. The witness distances are the ones the police notice the player at (`NOTICE.foot`, `NOTICE.car`). Heat floor 3, the level where patrols switch their lights on and ram. Shot, run over and knifed all reach `killPed(p, true)`; kills by others (`byPlayer` false) do not count.
+- **#130, read as:** one switch for lights and siren together; the horn button is the switch in a police car (keeps the touch pad as it is). "Low enough" = below `LIGHTS.heat` (3), the level that turns patrols on; "not in sight" = farther than `NOTICE.car`. A wreck stays dark (it was already). The border flash still means only the police close.
 - **#126, read as:** "carjack" is taking a police car from its officer (`c.driver`); an empty cruiser is no crime and keeps the noticed-by-police rule. The 16 points stay (cameras report on them); the level is a floor. Before, a carjack gave heat 1 and the cruiser rule raised it to 2 only once police noticed, and the thrown-out officer lies KO for a while first.
 - **#124, the cause:** the text page drew the call to start and the greetings at y 176 and 188, the picture page at 184 and 192 (under the 180-pixel picture). Both now use the picture's places; the text page's music line ends at 174, so there is room.
 - **#122, read as:** "when chasing or heat is on" plus "heat =>3": chasing cars flash with any heat (as the old two-square flasher did); from heat 3 patrols with an officer flash too. The old flasher was two axis-aligned squares and easy to miss, so it became a rotated roof bar.
@@ -82,6 +83,7 @@ When a cop is shot, driven over or knifed, there should be officer down status s
 - gta-c64 #120 (merged, #118): `PENALTY` in `js/config.js`; `unpaid` in `js/player.js`; `tests/unit/unpaid.test.js`; design "Wasted or busted".
 - gta-c64 #121 (merged, #119): `RAM` in `js/config.js`; ramming and back-off in `copAI`, and no crime for a police ram in `updCars` (`js/cars.js`); `tests/unit/ram.test.js`; design "The response" and the crime table.
 - gta-c64, branch `officer-down` (#132): `officerDown` in `js/peds.js`; `OFFICER_DOWN` in `js/config.js`; `tests/unit/officer-down.test.js`; design.
+- gta-c64 #131 (merged, #130): `copLights`, `copLightsStep`, `flood` in `js/cars.js`; the switch in `js/player.js`; `sirenNear` in `js/heat.js`; `SIREN_ON`/`SIREN_OFF` in `js/config.js`; help and `index.html`; tests `lights`, `siren-switch`; design and touch spec.
 - gta-c64 #127 (merged, #126) (#126): `crime(n, atLeast)` in `js/heat.js`, `enterCar` in `js/player.js`, `STOLEN_CRUISER_HEAT` doc in `js/config.js`, tests in `tests/unit/carjack.test.js`, design.
 - gta-c64 #125 (merged, #124): `TITLE_START_Y`, `TITLE_SCROLL_Y` in `js/render.js`; design "The two pages".
 - gta-c64 #123 (merged, #122): `LIGHTS`, `copLights`, the bar in `js/render.js`, `tests/unit/lights.test.js`, design "The response".
@@ -90,7 +92,7 @@ When a cop is shot, driven over or knifed, there should be officer down status s
 
 ## Verification
 
-- `officer-down`: lint clean, unit 325 pass, e2e 62 pass and 4 skip.
+- `officer-down`: lint clean, unit 334 pass after merging main, e2e 62 pass and 4 skip.
 
 ## Dead ends
 

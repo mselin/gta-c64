@@ -205,6 +205,9 @@ export const LIGHTS = { heat: 3, rate: 6 };
  * it goes up to at least, and what the banner says under OFFICER DOWN.
  */
 export const OFFICER_DOWN = { crime: 28, heat: 3, sub: 'ALL UNITS RESPOND. THIS TIME IT IS PERSONAL.' };
+/** What the player is told when they switch a police car's siren and lights on, and off. */
+export const SIREN_ON = 'SIREN ON. TRAFFIC LAWS ARE NOW MORE OF A SUGGESTION.';
+export const SIREN_OFF = 'SIREN OFF. BACK TO BEING A REGULAR CRIMINAL.';
 export const NOTICE = {}; // car (chasing), foot (an officer), patrol: set by setZoom
 /**
  * Taking a police car from its officer, or driving one where the police can see it: the heat goes up to at least
