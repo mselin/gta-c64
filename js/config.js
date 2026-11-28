@@ -201,7 +201,10 @@ export const RAM = { heat: 3, lead: 0.5, stall: 0.3, back: 1.5, runup: 70, drop:
  */
 export const LIGHTS = { heat: 3, rate: 6 };
 export const NOTICE = {}; // car (chasing), foot (an officer), patrol: set by setZoom
-/** Driving a police car where the police can see it: the heat goes up to at least this. */
+/**
+ * Taking a police car from its officer, or driving one where the police can see it: the heat goes up to at least
+ * this.
+ */
 export const STOLEN_CRUISER_HEAT = 2;
 export const HEATMSG = [
   '',
