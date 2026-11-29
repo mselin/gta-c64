@@ -7,7 +7,9 @@ import { BACKUP, KIND, NOTICE } from '../../js/config.js';
 import { genMap, waterAt } from '../../js/world.js';
 import { G, P, resetState } from '../../js/state.js';
 import { mkCar, mkPed } from '../../js/entities.js';
-import { updPeds } from '../../js/peds.js';
+import { killPed, updPeds } from '../../js/peds.js';
+import { copLightsStep } from '../../js/cars.js';
+import { updHeat } from '../../js/heat.js';
 
 const DT = 1 / 60;
 const AT = { x: 420, y: 112 };
@@ -109,4 +111,62 @@ test('a swimming officer has no hand free for the radio', () => {
   updPeds(DT);
   assert.equal(c.ai, 'traffic');
   assert.equal(G.msgTxt, '');
+});
+
+// mselin/gta-c64#140: a car answering the radio is heard coming from BACKUP.hear times as far as other police cars.
+function hears() {
+  G.sirenT = 0;
+  updHeat(DT);
+  return G.sirenT > 0;
+}
+
+test('a backup car switches its siren on at once, and is heard from twice as far as other police cars', () => {
+  assert.equal(BACKUP.hear, 2);
+  const q = officer();
+  const far = NOTICE.car * 1.5;
+  const c = patrol(far);
+  updPeds(DT);
+  assert.equal(c.siren, true, 'lights and siren on as it sets off');
+  assert.equal(c.respond, true);
+  q.ko = 30; // the officer is down: only the car can set the siren off now
+  Object.assign(c, { x: P.x + far, vx: 0, vy: 0 });
+  assert.equal(hears(), true, `heard at ${far.toFixed(0)} px`);
+  c.x = P.x + NOTICE.car * BACKUP.hear + 5;
+  assert.equal(hears(), false, 'not beyond BACKUP.hear × NOTICE.car');
+});
+
+test('a police car not answering a call is heard only within NOTICE.car', () => {
+  const c = patrol(0, { ai: 'cop', siren: true });
+  c.x = P.x + NOTICE.car * 1.5;
+  assert.equal(hears(), false);
+  c.x = P.x + NOTICE.car - 5;
+  assert.equal(hears(), true);
+});
+
+test('answering lasts while the siren is on, and ends when it goes off or the player takes the car', () => {
+  officer();
+  const c = patrol(150);
+  updPeds(DT);
+  copLightsStep(c);
+  assert.equal(c.respond, true, 'still answering with the siren on');
+  c.siren = false;
+  copLightsStep(c);
+  assert.equal(c.respond, false);
+  const d = patrol(200);
+  d.respond = true;
+  d.siren = true;
+  P.car = d;
+  copLightsStep(d);
+  assert.equal(d.respond, false, 'the player’s own car is heard as any');
+});
+
+test('cars sent by officer down answer the call too', () => {
+  const victim = officer();
+  officer(10);
+  const c = patrol(3000);
+  G.heat = 0;
+  killPed(victim, true, P);
+  assert.equal(c.ai, 'cop');
+  assert.equal(c.siren, true);
+  assert.equal(c.respond, true);
 });

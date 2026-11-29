@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // The wanted level: crimes raise it, losing the police lowers it. Also the paint shop, district names and news ticker.
 import {
+  BACKUP,
   CCOLS,
   DISTRICTS,
   HEATMSG,
@@ -78,9 +79,12 @@ export function policeAbout(p = ppos()) {
     }
   return { chase, foot, patrol };
 }
-/** Whether a police car with its siren on is within NOTICE.car of `p`: the player's own, or one left empty. */
+/**
+ * Whether a police car with its siren on is within NOTICE.car of `p`: the player's own, or one left empty. One
+ * answering a radio call is heard from BACKUP.hear times as far (mselin/gta-c64#140).
+ */
 function sirenNear(p) {
-  return G.cars.some((c) => copLights(c) && hyp(c.x - p.x, c.y - p.y) < NOTICE.car);
+  return G.cars.some((c) => copLights(c) && hyp(c.x - p.x, c.y - p.y) < NOTICE.car * (c.respond ? BACKUP.hear : 1));
 }
 /** Whether any of the police are about the player (policeAbout): what decides if they take the weapons. */
 export function policeNear() {

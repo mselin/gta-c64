@@ -208,8 +208,10 @@ export const OFFICER_DOWN = { crime: 28, heat: 3, sub: 'ALL UNITS RESPOND. THIS 
 /**
  * An officer on foot who has the player in sight calls for backup (mselin/gta-c64#138): the nearest `cars` police
  * cars with an officer at the wheel and not already chasing come, and the next call can come `every` seconds later.
+ * A car answering a call, this or officer down, is heard `hear` times as far off as other police cars, NOTICE.car,
+ * while its siren is on (mselin/gta-c64#140).
  */
-export const BACKUP = { cars: 2, every: 15 };
+export const BACKUP = { cars: 2, every: 15, hear: 2 };
 /** What the player is told when they switch a police car's siren and lights on, and off. */
 export const SIREN_ON = 'SIREN ON. TRAFFIC LAWS ARE NOW MORE OF A SUGGESTION.';
 export const SIREN_OFF = 'SIREN OFF. BACK TO BEING A REGULAR CRIMINAL.';
