@@ -99,11 +99,18 @@ export function officerDown(p) {
   bigText('OFFICER DOWN', OFFICER_DOWN.sub, 2, 2.5);
   msg('RADIO: OFFICER DOWN IN ' + DISTRICTS[districtAt(p.x, p.y)] + '. ALL UNITS, ALL OF THEM.');
   for (const c of G.cars)
-    if (c !== P.car && c.kind === KIND.police && c.driver && !c.dead && !c.flooded && c.ai !== 'cop') {
-      c.ai = 'cop';
-      c.vx = DIRS[c.dir][0] * c.sp;
-      c.vy = DIRS[c.dir][1] * c.sp;
-    }
+    if (c !== P.car && c.kind === KIND.police && c.driver && !c.dead && !c.flooded && c.ai !== 'cop') respond(c);
+}
+/**
+ * A police car answers the radio: off its patrol and after the player at the speed it was going, its lights and
+ * siren on at once, and heard from BACKUP.hear times as far off as other police cars (mselin/gta-c64#140).
+ */
+function respond(c) {
+  c.ai = 'cop';
+  c.vx = DIRS[c.dir][0] * c.sp;
+  c.vy = DIRS[c.dir][1] * c.sp;
+  c.siren = true;
+  c.respond = true;
 }
 /**
  * An officer on foot with the player in sight radios for backup (mselin/gta-c64#138): the nearest BACKUP.cars
@@ -118,11 +125,7 @@ export function callBackup(p) {
   if (!near.length) return;
   G.backupT = BACKUP.every;
   msg('RADIO: FOOT PURSUIT IN ' + DISTRICTS[districtAt(p.x, p.y)] + '. REQUESTING BACKUP.');
-  for (const c of near) {
-    c.ai = 'cop';
-    c.vx = DIRS[c.dir][0] * c.sp;
-    c.vy = DIRS[c.dir][1] * c.sp;
-  }
+  for (const c of near) respond(c);
 }
 /**
  * A punch: down on their back for KO.t seconds, then up and away. Half the heat of a kill. Big Honk cannot be

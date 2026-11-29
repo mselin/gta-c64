@@ -662,7 +662,8 @@ who is not knocked down):
     distance a chasing car notices them at (`NOTICE.car`) from it. With the heat at 0 it goes off wherever the
     player is. A wreck shows no lights.
   - **The siren** wails while the police are close (as below), or a police car with its switch on is within
-    `NOTICE.car` of the player. Only the police close set the border flashing.
+    `NOTICE.car` of the player, or within 2 × `NOTICE.car` for a car answering a radio call (below). Only the
+    police close set the border flashing.
   - **The player's own:** at the wheel of a police car, the horn button (Space, or the gun button on a touch
     screen) is the switch, in place of the horn, at any heat, and the police do not touch it while the player
     drives. On, the game says `SIREN ON. TRAFFIC LAWS ARE NOW MORE OF A SUGGESTION.`; off,
@@ -680,6 +681,10 @@ who is not knocked down):
   swimming: no hand free for the radio.
   - **Who comes:** the 2 police cars nearest the officer with an officer at the wheel that are not chasing already
     (not a wreck, not flooded, not the player's). They give up their patrol and chase the player.
+  - **Heard coming** (mselin/gta-c64#140, `respond` on the car, `BACKUP.hear`): a car sent by a radio call, this
+    or officer down, switches its lights and siren on at once and is heard from 2 × `NOTICE.car`, twice as far as
+    other police cars, so the player hears it before they see it. It stops answering when its siren goes off, or
+    when the player takes the car.
   - **The radio:** the message line says `RADIO: FOOT PURSUIT IN <DISTRICT>. REQUESTING BACKUP.`, the district
     where the officer is.
   - **How often:** after a call, no officer calls again for 15 seconds. With no car to send, nobody calls and the

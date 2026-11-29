@@ -503,6 +503,8 @@ export function copLights(c) {
  * The car the player drives is theirs to switch (updPlayer in js/player.js).
  */
 export function copLightsStep(c) {
+  // Answering a radio call lasts as long as the siren does, and ends when the player takes the car (#140).
+  if (!c.siren || c === P.car) c.respond = false;
   if (c.kind !== KIND.police || c.dead || c.flooded || c === P.car) return;
   if (G.heat > 0 && (c.ai === 'cop' || (c.driver && G.heat >= LIGHTS.heat))) c.siren = true;
   else if (c.siren && G.heat < LIGHTS.heat) {

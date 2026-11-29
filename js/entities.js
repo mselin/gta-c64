@@ -29,6 +29,7 @@ export function mkCar(kind, x, y, a, col) {
     parked: false,
     boxedT: 0, // seconds the player has been boxed in in it, on end (updHeat)
     windowT: 0, // seconds an officer has been at its window, on end
+    respond: false, // a police car answering a radio call, heard from further off while its siren is on (heat.js)
     smk: 0,
     ghost: 0,
     flooded: false,
