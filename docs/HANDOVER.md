@@ -10,18 +10,19 @@ it lives (for example "the PRIVATE_TERMS Actions secret"), never by its value.
 
 ## Task
 
-Officer down, Job etc texts shouln't be in the middle of screen, since they make gameplay way too hard.
+fines / bail should scale with heat, so more heat, more it costs.
+(Then: base fine should be at least 100$; and not percentage, because then game won't end; so like heat 5 should
+cost at least 1000$.)
 
 ## Plan
 
-1. Issue #142 (Feature): banners move from the middle of the view to a strip along its top. **Done.**
-2. `bannerBox` and `hudNoteY` in `js/state.js`, drawn in `js/render.js`; the district and radio notes go below the box. Check: a test in `tests/unit/banner.test.js`, and a screenshot. **Done.**
-3. Design "Banners". **Done.**
-4. One PR closing #142, merged when green. Roadmap note in Sleazeburg64 only if the owner asks.
+1. Issue #144 (Feature). **Done.**
+2. `PENALTY.fine` a table in dollars by heat, `fine(heat)` in `js/player.js`, the heat kept at `down`; less than the fine ends the game. Check: tests in `tests/unit/unpaid.test.js`; `seized`, `heli` and the e2e bust test updated. **Done.**
+3. Design "Wasted or busted". **Done.**
+4. One PR closing #144, merged when green. Roadmap note in Sleazeburg64 only if the owner asks.
 
 ## Established
 
-- **#142, read as:** "etc" = every banner (job start, JOB DONE, JOB BOTCHED, BUSTED, FLATLINED, OFFICER DOWN), all drawn by one box. The camera keeps the player near the middle of the view (`js/game.js`, look-ahead at most half the view less 16), and the old box covered rows 58 to 101+ of 176. The new box ends at row 41 (61 with three lines). The HUD notes (district, radio) were at row 6 and move below the box while it is up.
 - **#140, read as:** "use their sirens" was already true (`respond` in #138 sets `siren`), but a car is heard only within `NOTICE.car`, the same distance as it is seen, so the siren told the player nothing. A responding car is now heard from `BACKUP.hear` (2) × `NOTICE.car`. Answering ends with the siren (cooled down) or when the player takes the car.
 - **#137, the cause:** `flood()` leaves the driver at the car's middle, and the car still drifts on at its last speed. At 30 px/s or more the car-and-people loop at the end of `updPeds` ran them over in the next frame. A simulation of 60 police cars chasing a swimmer into the canal: 59 flooded and 1 officer was left; after the fix, 60 of 60. Civilians were hit the same way. A flooded car now runs nobody over and shoves nobody.
 - **#138, read as:** "chasing" = an officer on foot with heat above 0 and the player within `NOTICE.foot`. The call sends the 2 nearest manned police cars that are not already chasing (the same filter as `officerDown`), with a 15 s cooldown for all officers together (`G.backupT`). With no car to send, there is no call, so the radio does not chatter. A swimming officer cannot radio, matching "no hand free to shoot".
@@ -52,7 +53,7 @@ Officer down, Job etc texts shouln't be in the middle of screen, since they make
 - **Checks** (`.github/workflows/ci.yml`; "All checks passed" gates merges and the Pages deploy):
   - site (HTML);
   - repo (`python3 .github/scripts/check_repo.py`);
-  - game: `npm run -s lint`, `npm run -s test:unit` (350 tests), `npm run -s test:e2e` (62 pass and 4 skip locally);
+  - game: `npm run -s lint`, `npm run -s test:unit` (349 tests), `npm run -s test:e2e` (62 pass and 4 skip locally);
   - browser engines (Firefox, WebKit);
   - bridge on Linux, Windows and macOS (`go vet`, `go test`, race detector on Linux), with reproducible builds;
   - Homebrew;
@@ -86,8 +87,7 @@ Officer down, Job etc texts shouln't be in the middle of screen, since they make
 
 ## Changes
 
-- gta-c64, branch `banner-top` (#142): `bannerBox`, `hudNoteY` in `js/state.js`; the banner and HUD notes in `js/render.js`; a test in `tests/unit/banner.test.js`; design "Banners".
-- gta-c64 #141 (merged, #140): `respond` in `js/entities.js`, `js/peds.js`, `js/cars.js`, `js/heat.js`; `BACKUP.hear`; four tests in `tests/unit/backup.test.js`; design.
+- gta-c64, branch `backup-siren` (#140): `respond` in `js/entities.js`, `js/peds.js`, `js/cars.js`, `js/heat.js`; `BACKUP.hear`; four tests in `tests/unit/backup.test.js`; design.
 - gta-c64 #139 (merged, #137, #138): the flooded-car skip in `updPeds` and `callBackup` in `js/peds.js`; `BACKUP` in `js/config.js`; `G.backupT` in `js/state.js`; `tests/unit/backup.test.js` and two tests in `tests/unit/swimming.test.js`; design "Flooding" and "Officers on foot".
 - gta-c64 #135 (merged, #134): two tests in `tests/e2e/game.test.cjs`.
 - gta-c64 #120 (merged, #118): `PENALTY` in `js/config.js`; `unpaid` in `js/player.js`; `tests/unit/unpaid.test.js`; design "Wasted or busted".
@@ -102,7 +102,7 @@ Officer down, Job etc texts shouln't be in the middle of screen, since they make
 
 ## Verification
 
-- `banner-top`: lint clean; unit 350 pass; e2e 62 pass and 4 skip. A Chromium screenshot shows the box at the top and the district note under it. WebKit and Firefox are checked by CI only.
+- `fine-heat`: lint clean; unit 351 pass; e2e 62 pass and 4 skip (Chromium). WebKit and Firefox by CI only.
 
 
 ## Dead ends
@@ -113,7 +113,7 @@ Officer down, Job etc texts shouln't be in the middle of screen, since they make
 
 ## Next
 
-Merge the `banner-top` PR once green. A roadmap note in Sleazeburg64 only if the owner asks.
+`fine-heat` merged (#145); #143 (#142) merges once green. A roadmap note in Sleazeburg64 only if the owner asks.
 
 ## Subagent files
 

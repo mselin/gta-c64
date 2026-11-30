@@ -704,13 +704,21 @@ who is not knocked down):
 and no police about:
 - **Wasted:** at the hospital, billed $500 (`PENALTY.bill` in `js/config.js`): "ST. INVOICE HOSPITAL: AMBULANCE
   RIDE -$500 (OUT OF NETWORK)".
-- **Busted:** at the police station, fined a fifth of their cash (`PENALTY.fine`): "CIVIL ASSET FORFEITURE: -$….
-  YOUR WEAPONS ARE NOW "EVIDENCE"". Busted with no cash at all, the game is over: the jail ending, BUSTED AND
-  BROKE.
+- **Busted:** at the police station, fined by the heat at the arrest (`PENALTY.fine`, `fine` in
+  `js/player.js`, mselin/gta-c64#144): "CIVIL ASSET FORFEITURE: -$…. YOUR WEAPONS ARE NOW "EVIDENCE"".
+
+  | Heat | 0 or 1 | 2 | 3 | 4 | 5 |
+  |---|---|---|---|---|---|
+  | Fine | $100 | $250 | $500 | $750 | $1000 |
+
+  - **In dollars, not a share of the cash,** so the money can run out. Busted with less than the fine, the game
+    is over: the jail ending, BUSTED AND BROKE. With exactly the fine, the player pays it all and plays on.
+  - **Before,** the fine was a fifth of the cash at any heat: the same for a rampage as for a stolen bike, and
+    since a fifth of something is never all of it, a bust ended the game only with no cash at all.
 - **Wasted with less than the bill** (mselin/gta-c64#118), by the police or anyone else: the hospital hands the
   player to the police, and it goes as a bust. The banner still says FLATLINED, but the police take the weapons,
-  and the player wakes at the police station, fined a fifth, with "CAN'T PAY ST. INVOICE? THE POLICE CAN." before
-  the forfeiture line. With no cash at all, the game is over, as for any bust. (Before, the hospital took
+  and the player wakes at the police station, fined by the heat as above, with "CAN'T PAY ST. INVOICE? THE POLICE
+  CAN." before the forfeiture line. With less than the fine, the game is over, as for any bust. (Before, the hospital took
   whatever there was, down to $0, and the game went on.)
 - **The police take the weapons:** the knife and all the ammo, the moment the player goes down:
   - **Busted:** always, and wasted with less than the hospital's bill.
