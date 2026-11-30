@@ -10,14 +10,16 @@ it lives (for example "the PRIVATE_TERMS Actions secret"), never by its value.
 
 ## Task
 
-Make backup cars use their sirens when responding
+fines / bail should scale with heat, so more heat, more it costs.
+(Then: base fine should be at least 100$; and not percentage, because then game won't end; so like heat 5 should
+cost at least 1000$.)
 
 ## Plan
 
-1. Read the ask: backup cars already switch lights and siren on (#138), so the owner chose "hear backup coming": a car answering a radio call is heard from 2 × `NOTICE.car`. Issue #140 (Feature). **Done.**
-2. `respond` on the car (`js/entities.js`), set in `respond()` (`js/peds.js`, backup and officer down), cleared in `copLightsStep` (`js/cars.js`), used by `sirenNear` (`js/heat.js`), `BACKUP.hear` (`js/config.js`). Check: four tests in `tests/unit/backup.test.js`. **Done.**
-3. Design "Lights and siren" and "Backup". **Done.**
-4. One PR closing #140, merged when green; then an issue in mselin/Sleazeburg64 on the change.
+1. Issue #144 (Feature). **Done.**
+2. `PENALTY.fine` a table in dollars by heat, `fine(heat)` in `js/player.js`, the heat kept at `down`; less than the fine ends the game. Check: tests in `tests/unit/unpaid.test.js`; `seized`, `heli` and the e2e bust test updated. **Done.**
+3. Design "Wasted or busted". **Done.**
+4. One PR closing #144, merged when green. Roadmap note in Sleazeburg64 only if the owner asks.
 
 ## Established
 
@@ -100,7 +102,7 @@ Make backup cars use their sirens when responding
 
 ## Verification
 
-- `backup-siren`: lint clean; unit 349 pass; e2e 62 pass and 4 skip (Chromium). WebKit and Firefox by CI only. WebKit and Firefox are checked by CI only.
+- `fine-heat`: lint clean; unit 351 pass; e2e 62 pass and 4 skip (Chromium). WebKit and Firefox by CI only.
 
 
 ## Dead ends
@@ -111,7 +113,7 @@ Make backup cars use their sirens when responding
 
 ## Next
 
-Merge the `backup-siren` PR once green, then file the Sleazeburg64 issue for #140 (what changed, links; no C64 details).
+Merge the `fine-heat` PR once green. A roadmap note in Sleazeburg64 only if the owner asks.
 
 ## Subagent files
 

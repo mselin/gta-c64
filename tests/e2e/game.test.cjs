@@ -147,7 +147,7 @@ test('an arrest with money left costs a fine and the game goes on', async () => 
     s.G.cash = 1000;
     s.down('busted');
   });
-  await game.until((s) => s.G.screen === 'play' && s.G.cash === 800);
+  await game.until((s) => s.G.screen === 'play' && s.G.cash === 900, 15000); // $100 at heat 0 (#144)
 });
 
 test('an arrest with no money ends the game; N returns to the title for a fresh start', async () => {

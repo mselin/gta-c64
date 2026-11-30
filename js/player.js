@@ -37,6 +37,7 @@ export function resetPlayer() {
 let downKind = '';
 let seized = false; // the police took the player's weapons when they last went down
 let unpaid = false; // wasted with less than the hospital's bill: busted instead
+let downHeat = 0; // the heat when the player went down: the fine goes up with it (#144)
 let skidT = 0;
 /** The player loses `n` health; `cop`: an officer's shot did it. */
 export function hurt(n, why, cop = false) {
@@ -66,6 +67,7 @@ export function down(kind, why, cop = false) {
   }
   G.screen = 'down';
   downKind = kind;
+  downHeat = G.heat;
   G.downT = 3.2;
   if (P.car) {
     P.car.driver = false;
@@ -80,10 +82,15 @@ export function down(kind, why, cop = false) {
   }
   if (G.job) failJob(null);
 }
+/** The fine for a bust at `heat`: PENALTY.fine, in dollars, more for more heat (mselin/gta-c64#144). */
+export function fine(heat) {
+  const f = PENALTY.fine;
+  return f[Math.min(f.length - 1, Math.max(0, Math.ceil(heat)))];
+}
 export function respawn() {
-  // Arrested with nothing left to confiscate (or wasted with nothing to pay the hospital): the game ends here.
+  // Arrested without the fine (or wasted without the hospital's bill, and then without the fine): the game ends.
   const busted = downKind === 'busted' || unpaid;
-  if (busted && G.cash === 0) {
+  if (busted && G.cash < fine(downHeat)) {
     G.screen = 'over';
     G.banner = null;
     return;
@@ -110,7 +117,7 @@ export function respawn() {
         (seized ? '. THE POLICE KEPT YOUR WEAPONS AS "EVIDENCE"' : ''),
     );
   } else {
-    const f = Math.floor(G.cash * PENALTY.fine);
+    const f = fine(downHeat);
     G.cash -= f;
     msg(
       (unpaid ? "CAN'T PAY ST. INVOICE? THE POLICE CAN. " : '') +
