@@ -10,17 +10,18 @@ it lives (for example "the PRIVATE_TERMS Actions secret"), never by its value.
 
 ## Task
 
-Make backup cars use their sirens when responding
+Officer down, Job etc texts shouln't be in the middle of screen, since they make gameplay way too hard.
 
 ## Plan
 
-1. Read the ask: backup cars already switch lights and siren on (#138), so the owner chose "hear backup coming": a car answering a radio call is heard from 2 × `NOTICE.car`. Issue #140 (Feature). **Done.**
-2. `respond` on the car (`js/entities.js`), set in `respond()` (`js/peds.js`, backup and officer down), cleared in `copLightsStep` (`js/cars.js`), used by `sirenNear` (`js/heat.js`), `BACKUP.hear` (`js/config.js`). Check: four tests in `tests/unit/backup.test.js`. **Done.**
-3. Design "Lights and siren" and "Backup". **Done.**
-4. One PR closing #140, merged when green; then an issue in mselin/Sleazeburg64 on the change.
+1. Issue #142 (Feature): banners move from the middle of the view to a strip along its top. **Done.**
+2. `bannerBox` and `hudNoteY` in `js/state.js`, drawn in `js/render.js`; the district and radio notes go below the box. Check: a test in `tests/unit/banner.test.js`, and a screenshot. **Done.**
+3. Design "Banners". **Done.**
+4. One PR closing #142, merged when green. Roadmap note in Sleazeburg64 only if the owner asks.
 
 ## Established
 
+- **#142, read as:** "etc" = every banner (job start, JOB DONE, JOB BOTCHED, BUSTED, FLATLINED, OFFICER DOWN), all drawn by one box. The camera keeps the player near the middle of the view (`js/game.js`, look-ahead at most half the view less 16), and the old box covered rows 58 to 101+ of 176. The new box ends at row 41 (61 with three lines). The HUD notes (district, radio) were at row 6 and move below the box while it is up.
 - **#140, read as:** "use their sirens" was already true (`respond` in #138 sets `siren`), but a car is heard only within `NOTICE.car`, the same distance as it is seen, so the siren told the player nothing. A responding car is now heard from `BACKUP.hear` (2) × `NOTICE.car`. Answering ends with the siren (cooled down) or when the player takes the car.
 - **#137, the cause:** `flood()` leaves the driver at the car's middle, and the car still drifts on at its last speed. At 30 px/s or more the car-and-people loop at the end of `updPeds` ran them over in the next frame. A simulation of 60 police cars chasing a swimmer into the canal: 59 flooded and 1 officer was left; after the fix, 60 of 60. Civilians were hit the same way. A flooded car now runs nobody over and shoves nobody.
 - **#138, read as:** "chasing" = an officer on foot with heat above 0 and the player within `NOTICE.foot`. The call sends the 2 nearest manned police cars that are not already chasing (the same filter as `officerDown`), with a 15 s cooldown for all officers together (`G.backupT`). With no car to send, there is no call, so the radio does not chatter. A swimming officer cannot radio, matching "no hand free to shoot".
@@ -51,7 +52,7 @@ Make backup cars use their sirens when responding
 - **Checks** (`.github/workflows/ci.yml`; "All checks passed" gates merges and the Pages deploy):
   - site (HTML);
   - repo (`python3 .github/scripts/check_repo.py`);
-  - game: `npm run -s lint`, `npm run -s test:unit` (349 tests), `npm run -s test:e2e` (62 pass and 4 skip locally);
+  - game: `npm run -s lint`, `npm run -s test:unit` (350 tests), `npm run -s test:e2e` (62 pass and 4 skip locally);
   - browser engines (Firefox, WebKit);
   - bridge on Linux, Windows and macOS (`go vet`, `go test`, race detector on Linux), with reproducible builds;
   - Homebrew;
@@ -85,7 +86,8 @@ Make backup cars use their sirens when responding
 
 ## Changes
 
-- gta-c64, branch `backup-siren` (#140): `respond` in `js/entities.js`, `js/peds.js`, `js/cars.js`, `js/heat.js`; `BACKUP.hear`; four tests in `tests/unit/backup.test.js`; design.
+- gta-c64, branch `banner-top` (#142): `bannerBox`, `hudNoteY` in `js/state.js`; the banner and HUD notes in `js/render.js`; a test in `tests/unit/banner.test.js`; design "Banners".
+- gta-c64 #141 (merged, #140): `respond` in `js/entities.js`, `js/peds.js`, `js/cars.js`, `js/heat.js`; `BACKUP.hear`; four tests in `tests/unit/backup.test.js`; design.
 - gta-c64 #139 (merged, #137, #138): the flooded-car skip in `updPeds` and `callBackup` in `js/peds.js`; `BACKUP` in `js/config.js`; `G.backupT` in `js/state.js`; `tests/unit/backup.test.js` and two tests in `tests/unit/swimming.test.js`; design "Flooding" and "Officers on foot".
 - gta-c64 #135 (merged, #134): two tests in `tests/e2e/game.test.cjs`.
 - gta-c64 #120 (merged, #118): `PENALTY` in `js/config.js`; `unpaid` in `js/player.js`; `tests/unit/unpaid.test.js`; design "Wasted or busted".
@@ -100,7 +102,7 @@ Make backup cars use their sirens when responding
 
 ## Verification
 
-- `backup-siren`: lint clean; unit 349 pass; e2e 62 pass and 4 skip (Chromium). WebKit and Firefox by CI only. WebKit and Firefox are checked by CI only.
+- `banner-top`: lint clean; unit 350 pass; e2e 62 pass and 4 skip. A Chromium screenshot shows the box at the top and the district note under it. WebKit and Firefox are checked by CI only.
 
 
 ## Dead ends
@@ -111,7 +113,7 @@ Make backup cars use their sirens when responding
 
 ## Next
 
-Merge the `backup-siren` PR once green, then file the Sleazeburg64 issue for #140 (what changed, links; no C64 details).
+Merge the `banner-top` PR once green. A roadmap note in Sleazeburg64 only if the owner asks.
 
 ## Subagent files
 

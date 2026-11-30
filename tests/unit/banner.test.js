@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// The large text across the middle of the screen (busted, flatlined, a job starting or ending) and the line or
+// The large text along the top of the view (busted, flatlined, a job starting or ending) and the line or
 // lines under it: everything the game can put there fits the 320-pixel screen.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { JOBS, SW } from '../../js/config.js';
-import { BANNER_COLS, G, bigText, resetState } from '../../js/state.js';
+import { JOBS, SW, VH } from '../../js/config.js';
+import { BANNER_COLS, G, bannerBox, bigText, hudNoteY, resetState } from '../../js/state.js';
 import { wrap, wrapEven } from '../../js/util.js';
 import { down, hurt } from '../../js/player.js';
 
@@ -102,4 +102,18 @@ test('every text the code passes to a banner fits the screen', () => {
     for (const [, t] of src.matchAll(/\bbigText\('([^']+)'/g))
       assert.ok(t.length * 16 <= SW - 16, `${f}: "${t}"`);
   }
+});
+
+// mselin/gta-c64#142: the banner is a strip along the top of the view, clear of the player in the middle of it.
+test('a banner stays in the top third of the view, and the notes at the top move below it', () => {
+  const mid = VH / 2 - 16; // the player is kept near the middle of the view; this leaves room for a car's length
+  for (const sub of ['SHORT', 'THOUGHTS AND PRAYERS HAVE BEEN DISPATCHED', 'W '.repeat(55).trim()]) {
+    bigText('OFFICER DOWN', sub, 2, 2.5);
+    const box = bannerBox(G.banner);
+    assert.ok(box.bottom < mid, `${G.banner.lines.length} line(s): the box ends at ${box.bottom}, above ${mid}`);
+    assert.ok(box.title + 16 <= box.line, 'the title clears the first line under it');
+    assert.equal(hudNoteY(), box.bottom + 6, 'a district or radio note goes below the box');
+  }
+  G.banner = null;
+  assert.equal(hudNoteY(), 6, 'with no banner the notes stay at the top');
 });
