@@ -113,7 +113,7 @@ cost at least 1000$.)
 
 ## Next
 
-Merge the `fine-heat` PR once green. A roadmap note in Sleazeburg64 only if the owner asks.
+`fine-heat` merged (#145); #143 (#142) merges once green. A roadmap note in Sleazeburg64 only if the owner asks.
 
 ## Subagent files
 

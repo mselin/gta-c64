@@ -800,9 +800,9 @@ poles at a scattering of crossings. Only on the modern difficulty; on classic th
 
 ## Banners
 
-`bigText` in `js/state.js`, drawn by `drawWorld` in `js/render.js`.
+`bigText` and `bannerBox` in `js/state.js`, drawn by `drawWorld` in `js/render.js`.
 
-Big text across the middle of the screen, with small text under it:
+Big text in a strip along the top of the view, with small text under it:
 
 | Banner | Colour | Under it | Seconds |
 |---|---|---|---|
@@ -818,8 +818,15 @@ Big text across the middle of the screen, with small text under it:
 - **The text under it** is broken at spaces into lines of at most 38 characters, a character's margin each side.
   It uses as few lines as it can, and makes them as even as they go, so no word is left alone on a line
   (`wrapEven` in `js/util.js`). A word is cut only if it is longer than a line.
-- **The box** is black, the width of the screen, with a line of the title's colour above and below. It grows down
-  10 pixels for each line of text after the first. A test checks that every text the code puts in a banner takes
+- **Where:** along the top of the view, clear of the player, whom the camera keeps near the middle
+  (mselin/gta-c64#142). Before, the box ran across the middle of the view, rows 58 to 101 and more, and hid the
+  player and what was around them for 2.5 to 3.2 seconds, often in a chase.
+- **The box** is black, the width of the screen, from the top of the view down to a line of the title's colour,
+  row 41 with one line of text under the title. The title is at row 4 in double-size letters (10 in ordinary
+  ones), the text under it from row 28. It grows down 10 pixels for each line of text after the first, so it
+  ends at row 61 at most, above the player.
+- **The notes at the top of the view** (the district's name, the radio station) go 6 rows below the box while a
+  banner is up, so the two do not overlap (`hudNoteY`). A test checks that every text the code puts in a banner takes
   at most 3 lines.
 - **The bug it fixes:** before mselin/gta-c64#14, the text was not broken into lines, and anything over 40
   characters ran off both sides. THOUGHTS AND PRAYERS HAVE BEEN DISPATCHED is 41.

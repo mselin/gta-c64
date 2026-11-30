@@ -28,7 +28,7 @@ const freshGame = () => ({
   msgTxt: '', // the message on the bottom line of the HUD
   msgT: 0,
   msgAge: 0,
-  banner: null, // large centre-screen text, or null
+  banner: null, // large text along the top of the view, or null
   downT: 0,
   sirenT: 0, // time to the next wail of the siren
   siren: false, // the police are close and the siren is going
@@ -92,7 +92,7 @@ export function msg(s) {
 /** Characters a line of small text may have in a banner: 38 of the screen's 40, so it keeps a margin. */
 export const BANNER_COLS = (SW - 16) / 8;
 /**
- * Large text across the middle of the screen, with a line or more of small text under it, for `dur` seconds.
+ * Large text in a strip along the top of the view, with a line or more of small text under it, for `dur` seconds.
  * The small text is broken into even lines that fit the screen. A title too long for big letters is drawn small.
  */
 export function bigText(t, sub, col, dur) {
@@ -105,6 +105,17 @@ export function bigText(t, sub, col, dur) {
     lines: sub ? wrapEven(sub, BANNER_COLS) : [],
   };
 }
+/**
+ * Where a banner goes: a strip along the top of the view, clear of the player in the middle of it
+ * (mselin/gta-c64#142). `title` and `line` are the rows of the title and of the first line under it; the box runs
+ * from row 0 to `bottom`, which grows 10 rows for each line after the first.
+ */
+export function bannerBox(b) {
+  const n = Math.max(1, b.lines.length);
+  return { title: b.big ? 4 : 10, line: 28, bottom: 31 + n * 10 };
+}
+/** The top row of the notes at the top of the view (the district, the radio): below a banner while one is up. */
+export const hudNoteY = () => (G.banner ? bannerBox(G.banner).bottom + 6 : 6);
 export function pop(x, y, t, col) {
   G.pops.push({ x, y, t, col: col || 1, l: 1.2 });
 }

@@ -11,8 +11,10 @@ import { mapC } from './worldview.js';
 import { copLights } from './cars.js';
 import { jobWords } from './missions.js';
 import {
+  bannerBox,
   G,
   forDifficulty,
+  hudNoteY,
   onScreen,
   P,
   ppos,
@@ -290,21 +292,19 @@ function drawWorld() {
     if (p.hud) {
       const w = p.t.length * 8;
       g.fillStyle = PAL[0];
-      g.fillRect((SW - w) / 2 - 4, 6, w + 8, 12);
-      text(p.t, (SW - w) / 2, 8, p.col);
+      g.fillRect((SW - w) / 2 - 4, hudNoteY(), w + 8, 12);
+      text(p.t, (SW - w) / 2, hudNoteY() + 2, p.col);
     }
   if (G.banner) {
-    // The box grows down a line for each line of small text after the first.
+    // Along the top of the view, clear of the player (#142); the box grows down a line for each line after the first.
     const b = G.banner,
-      sc = b.big ? 2 : 1,
-      bottom = 91 + Math.max(1, b.lines.length) * 10;
+      box = bannerBox(b);
     g.fillStyle = PAL[0];
-    g.fillRect(0, 58, SW, bottom - 57);
+    g.fillRect(0, 0, SW, box.bottom + 1);
     g.fillStyle = PAL[b.col];
-    g.fillRect(0, 58, SW, 1);
-    g.fillRect(0, bottom, SW, 1);
-    ctext(b.t, b.big ? 64 : 70, b.col, sc);
-    b.lines.forEach((line, i) => ctext(line, 88 + i * 10, 1));
+    g.fillRect(0, box.bottom, SW, 1);
+    ctext(b.t, box.title, b.col, b.big ? 2 : 1);
+    b.lines.forEach((line, i) => ctext(line, box.line + i * 10, 1));
   }
   if (G.paused) {
     g.fillStyle = PAL[0];
