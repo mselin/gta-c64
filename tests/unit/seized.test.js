@@ -36,12 +36,13 @@ function cruiser(d, ai) {
 }
 
 test('busted: the police take the knife and the ammo, and say so', () => {
+  G.cash = 1000;
   down('busted');
   assert.ok(disarmed(), 'gone the moment the player is arrested');
   respawn();
   assert.equal(G.screen, 'play');
   assert.ok(disarmed(), 'and still gone at the station');
-  assert.match(G.msgTxt, /CIVIL ASSET FORFEITURE: -\$200\. YOUR WEAPONS ARE NOW "EVIDENCE"/);
+  assert.match(G.msgTxt, /CIVIL ASSET FORFEITURE: -\$100\. YOUR WEAPONS ARE NOW "EVIDENCE"/);
 });
 
 test('wasted with no police about: the player keeps the knife and the ammo', () => {

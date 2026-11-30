@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { PENALTY } from '../../js/config.js';
 import { genMap, COPS, HOSP } from '../../js/world.js';
 import { G, P, resetState } from '../../js/state.js';
-import { down, hurt, lastDown, respawn } from '../../js/player.js';
+import { down, fine, hurt, lastDown, respawn } from '../../js/player.js';
 
 before(() => genMap());
 beforeEach(() => {
@@ -35,8 +35,8 @@ test('short of the bill: busted, at the police station, fined, disarmed', () => 
   respawn();
   assert.equal(G.screen, 'play');
   assert.deepEqual([P.x, P.y], [COPS.x, COPS.y]);
-  assert.equal(G.cash, 499 - Math.floor(499 * PENALTY.fine));
-  assert.match(G.msgTxt, /^CAN'T PAY ST\. INVOICE\? THE POLICE CAN\. CIVIL ASSET FORFEITURE: -\$99\./);
+  assert.equal(G.cash, 499 - fine(0));
+  assert.match(G.msgTxt, /^CAN'T PAY ST\. INVOICE\? THE POLICE CAN\. CIVIL ASSET FORFEITURE: -\$100\./);
 });
 
 test('no cash at all: busted and broke, the game is over', () => {
@@ -53,4 +53,51 @@ test('the next time, with the bill to hand, it is the hospital again', () => {
   down('dead');
   respawn();
   assert.deepEqual([P.x, P.y], [HOSP.x, HOSP.y]);
+});
+
+// mselin/gta-c64#144: the more heat at the bust, the more it costs, in dollars, so the money can run out.
+test('the fine is $100 at heat 0 or 1, up to $1000 at heat 5', () => {
+  assert.deepEqual(
+    [0, 1, 2, 3, 4, 5].map((h) => fine(h)),
+    [100, 100, 250, 500, 750, 1000],
+  );
+  for (const [heat, left] of [
+    [1, 4900],
+    [3, 4500],
+    [5, 4000],
+  ]) {
+    resetState();
+    G.screen = 'play';
+    G.cash = 5000;
+    G.heat = heat;
+    down('busted');
+    respawn();
+    assert.equal(G.cash, left, `busted at heat ${heat}`);
+    assert.equal(G.heat, 0);
+    assert.ok(G.msgTxt.includes(`CIVIL ASSET FORFEITURE: -$${5000 - left}.`), G.msgTxt);
+  }
+});
+
+test('short of the fine: busted and broke, the game is over', () => {
+  for (const [cash, heat, over] of [
+    [999, 5, true],
+    [1000, 5, false],
+    [99, 1, true],
+    [100, 1, false],
+  ]) {
+    resetState();
+    G.screen = 'play';
+    G.cash = cash;
+    G.heat = heat;
+    down('busted');
+    respawn();
+    assert.equal(G.screen, over ? 'over' : 'play', `$${cash} at heat ${heat}`);
+    if (!over) assert.equal(G.cash, 0, 'paid in full, down to the last dollar');
+  }
+  resetState();
+  G.screen = 'play';
+  G.cash = 450;
+  down('dead');
+  respawn();
+  assert.equal([G.screen, G.cash].join(), 'play,350', 'short of the bill, but not of the fine: the game goes on');
 });

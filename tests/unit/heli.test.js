@@ -94,7 +94,7 @@ test('with the heat below 5 it flies off and is gone; going down sends it home a
   G.heatPts = 200;
   run(2);
   assert.ok(G.heli);
-  G.cash = 100;
+  G.cash = 1000; // the fine at heat 5, or the game is over (#144)
   down('busted');
   respawn();
   assert.equal(G.heli, null, 'busted: gone with the rest of the police');
