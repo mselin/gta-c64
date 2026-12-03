@@ -365,6 +365,8 @@ Speeds are split into forward (along the car) and sideways. Each frame, in this 
     steering's rate and jumped a whole 11° picture step within 0.05 seconds.)
   - **The car's picture** is drawn in 64 directions (`CAR_DIRS`), a step of under 6°, so turning and settling move
     in small steps. (It was 32, steps of 11°.)
+    Facing east, south, west or north, a car is its own shape turned exactly, both sides alike, whatever its size.
+    (A car an odd number of pixels wide once had half of one side a pixel further out than the rest.)
 - **Throttle:** forward speed rises by the acceleration. Top speed is 0.7 of the table's below 40 hp; backwards,
   0.4 of top speed.
 - **Braking** (pulling back while going forward faster than 5) takes off 2.2 × the acceleration; once stopped,
