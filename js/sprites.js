@@ -24,32 +24,44 @@ function mkSprite(src, w, h, NA, S) {
     });
   return fr;
 }
-/** One frame of mkSprite: the grid turned by `an`, on a canvas S pixels square. */
-function turned(src, w, h, an, S) {
-  const c = document.createElement('canvas');
-  c.width = c.height = S;
-  const q = c.getContext('2d'),
-    id = q.createImageData(S, S),
-    cs = Math.cos(an),
-    sn = Math.sin(an);
+/**
+ * The grid turned by `an` onto S x S pixels: each pixel's palette index, -1 for empty. Each pixel's centre is
+ * turned back into the grid and the pixel it lands in is taken. A grid an odd number of pixels across puts those
+ * points exactly on its pixels' edges when turned a quarter, half or three quarters of the way round, so the
+ * cosine and sine are rounded there: Math.sin(PI) is 1.2e-16, not 0, and would tip half the car's edge one pixel
+ * over and the other half not, an uneven step along a car facing west, north or south.
+ */
+export function turnGrid(src, w, h, an, S) {
+  const snap = (v) => Math.round(v * 1e9) / 1e9 || 0,
+    cs = snap(Math.cos(an)),
+    sn = snap(Math.sin(an)),
+    out = new Int8Array(S * S).fill(-1);
   for (let y = 0; y < S; y++)
     for (let x = 0; x < S; x++) {
       const dx = x + 0.5 - S / 2,
         dy = y + 0.5 - S / 2,
         sx = Math.floor(cs * dx + sn * dy + w / 2),
         sy = Math.floor(-sn * dx + cs * dy + h / 2);
-      if (sx >= 0 && sy >= 0 && sx < w && sy < h) {
-        const p = src[sy * w + sx];
-        if (p >= 0) {
-          const o = (y * S + x) * 4,
-            c3 = RGB[p];
-          id.data[o] = c3[0];
-          id.data[o + 1] = c3[1];
-          id.data[o + 2] = c3[2];
-          id.data[o + 3] = 255;
-        }
-      }
+      if (sx >= 0 && sy >= 0 && sx < w && sy < h) out[y * S + x] = src[sy * w + sx];
     }
+  return out;
+}
+/** One frame of mkSprite: the grid turned by `an`, on a canvas S pixels square. */
+function turned(src, w, h, an, S) {
+  const c = document.createElement('canvas');
+  c.width = c.height = S;
+  const q = c.getContext('2d'),
+    id = q.createImageData(S, S),
+    grid = turnGrid(src, w, h, an, S);
+  grid.forEach((p, i) => {
+    if (p < 0) return;
+    const o = i * 4,
+      c3 = RGB[p];
+    id.data[o] = c3[0];
+    id.data[o + 1] = c3[1];
+    id.data[o + 2] = c3[2];
+    id.data[o + 3] = 255;
+  });
   q.putImageData(id, 0, 0);
   return c;
 }
