@@ -142,11 +142,11 @@ test('the information page credits the music and links each tune to HVSC', async
   const info = await game.page.evaluate(() => ({
     text: document.querySelector('#ibox').innerText,
     tuneLinks: [...document.querySelectorAll('#plist a')].map((a) => a.href),
-    hvsc: !!document.querySelector('#ibox a[href="https://www.hvsc.c64.org/"]'),
+    hvsc: !!document.querySelector('#ibox a[href="https://www.hvsc.de/"]'),
   }));
   const total = stations.stations.reduce((n, s) => n + s.tracks.length, 0);
   assert.equal(info.tuneLinks.length, total);
-  assert.ok(info.tuneLinks.every((h) => /^https:\/\/www\.hvsc\.c64\.org\/search\?sid=\d+$/.test(h)));
+  assert.ok(info.tuneLinks.every((h) => /^https:\/\/www\.hvsc\.de\/search\?sid=\d+$/.test(h)));
   assert.ok(info.hvsc, 'links to the HVSC home page');
   assert.match(info.text, /Rob Hubbard/);
   assert.match(info.text, /USBSID-Player/);
@@ -154,25 +154,59 @@ test('the information page credits the music and links each tune to HVSC', async
   await game.until((s) => !s.G.infoOpen);
 });
 
-test('when no tune can be fetched, a station goes quiet after trying each one once', async () => {
-  await game.page.unroute('https://www.hvsc.c64.org/**');
+test('when HVSC cannot be reached, the radio plays its own copies and stops asking HVSC', async () => {
+  await game.page.unroute('https://www.hvsc.de/**');
   let asked = 0;
-  await game.page.route('https://www.hvsc.c64.org/**', (route) => {
+  const copies = [];
+  await game.page.route('https://www.hvsc.de/**', (route) => {
+    asked++;
+    route.abort('failed');
+  });
+  await game.page.route('**/radio/hvsc/**', (route) => {
+    copies.push(decodeURI(new URL(route.request().url()).pathname));
+    route.continue();
+  });
+  game.errors = { push() {} }; // the browser logs the failed download from HVSC; that is the point of this test
+  await game.press('KeyM');
+  await game.until((s) => s.radioState().playing && s.radioState().timeMs > 300, 15000);
+  const first = (await radio()).track;
+  const listed = stations.stations[0].tracks.find((t) => t.id === first.id);
+  assert.equal(asked, 1, 'HVSC was asked once');
+  assert.deepEqual(copies, ['/radio/hvsc' + listed.hvsc], 'and the copy of the same tune played instead');
+  await game.page.evaluate((id) => (window.firstTune = id), first.id);
+  await game.press('KeyN');
+  await game.until((s) => s.radioState().playing && s.radioState().track.id !== window.firstTune, 15000);
+  assert.equal(asked, 1, 'the next tune comes straight from the copies');
+  assert.equal(copies.length, 2);
+  game.errors = [];
+});
+
+test('when no tune can be fetched, a station goes quiet after trying each one once', async () => {
+  await game.page.unroute('https://www.hvsc.de/**');
+  let asked = 0,
+    copies = 0;
+  await game.page.route('https://www.hvsc.de/**', (route) => {
     asked++;
     route.fulfill({ status: 404, body: 'gone', headers: { 'access-control-allow-origin': '*' } });
+  });
+  // The game's own copies are gone too.
+  await game.page.route('**/radio/hvsc/**', (route) => {
+    copies++;
+    route.fulfill({ status: 404, body: 'gone' });
   });
   game.errors = { push() {} }; // the browser logs each 404; that is the point of this test
   await game.press('KeyM');
   await game.until((s) => /DEAD AIR/.test(s.G.msgTxt), 20000);
   await game.wait(1000);
-  const settled = asked;
+  const settled = asked + copies;
+  assert.equal(asked, 1, 'HVSC was asked once, and after that only the copies');
   assert.equal(
-    settled,
+    copies,
     stations.stations[0].tracks.length,
-    'each tune of the station was tried exactly once',
+    'the copy of each tune of the station was tried once',
   );
   await game.wait(1500);
-  assert.equal(asked, settled, 'and then it stopped asking');
+  assert.equal(asked + copies, settled, 'and then it stopped asking');
   assert.equal((await radio()).playing, false);
   game.errors = [];
 });

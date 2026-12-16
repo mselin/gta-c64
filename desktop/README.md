@@ -24,7 +24,7 @@ graphics in WebKitGTK on Linux are the main thing to check; see [Testing](#testi
 - Discord Rich Presence is **off until you switch it on** in the game's information page, as in the browser,
   and the [privacy page](https://mselin.github.io/gta-c64/privacy.html) applies.
 - The page may load only the game's own files, plus the music from the High Voltage SID Collection
-  (`www.hvsc.c64.org`). Links to anywhere else open in your web browser, never inside the app.
+  (`www.hvsc.de`). Links to anywhere else open in your web browser, never inside the app.
 - Discord's IPC endpoint is opened the careful way the bridge opens it:
   - On Windows, whatever serves the pipe can see who connected but cannot act as you.
   - On Linux and macOS, only a socket of your own is used, never through a link.

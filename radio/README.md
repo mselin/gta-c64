@@ -2,12 +2,20 @@
 
 The in-game radio reads `stations.json` in this folder. Each station is a list
 of SID tunes. Tunes are streamed on demand from the
-[High Voltage SID Collection](https://www.hvsc.c64.org/) (HVSC), so no music
-files are stored in this repository.
+[High Voltage SID Collection](https://www.hvsc.de/) (HVSC).
+
+`hvsc/` holds copies of the stations' tunes, at the same paths as in HVSC. The
+radio plays them when HVSC cannot be reached (a fetch fails, times out or does
+not return a SID), and from then on for the rest of the session. A unit test
+checks that every station tune has its copy and that the copy is a SID.
+
+HVSC's own names, `www.hvsc.c64.org` and `hvsc.c64.org`, are still accepted as
+`hvscBase`, but since 2026-12-11 they answer with the certificate of
+`www.hvsc.de`, which browsers refuse. `www.hvsc.de` is the same server.
 
 ```json
 {
-  "hvscBase": "https://www.hvsc.c64.org/download/C64Music",
+  "hvscBase": "https://www.hvsc.de/download/C64Music",
   "stations": [
     {
       "name": "HUBBARD FM",
@@ -24,11 +32,13 @@ files are stored in this repository.
 
 ## Adding a tune
 
-1. Find it on https://www.hvsc.c64.org/ . The number in the address
+1. Find it on https://www.hvsc.de/ . The number in the address
    (`search?sid=104543`) is the `id`.
-2. Open `https://www.hvsc.c64.org/api/v1/sids/<id>`. It returns `filePath`,
+2. Open `https://www.hvsc.de/api/v1/sids/<id>`. It returns `filePath`,
    `filename`, `title`, `author`, `released` and `startSong`.
 3. Add a track: `hvsc` is `filePath` + `filename`, `subtune` is `startSong`.
+4. Put a copy in `hvsc/` at the same path:
+   `curl --create-dirs -o "radio/hvsc<hvsc>" "https://www.hvsc.de/download/C64Music<hvsc>"`.
 
 ## Fields
 

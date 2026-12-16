@@ -19,6 +19,7 @@ export const FILES = [
   'js',
   'assets',
   'radio/stations.json',
+  'radio/hvsc',
   'usbsid-player/LICENSE',
   'usbsid-player/README.md',
   'usbsid-player/usbsid.esm.js',

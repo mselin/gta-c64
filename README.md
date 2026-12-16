@@ -139,8 +139,8 @@ See [LICENSE](LICENSE).
 
 This covers the game's code, graphics and built-in tune in this repository. It does not cover:
 
-- **The music on the radio.** No tunes are stored here. They are streamed from the
-  [High Voltage SID Collection](https://www.hvsc.c64.org/) and remain the property of their composers and
-  publishers.
+- **The music on the radio.** The tunes are streamed from the
+  [High Voltage SID Collection](https://www.hvsc.de/), and `radio/hvsc/` holds copies of them for when HVSC
+  cannot be reached. They remain the property of their composers and publishers.
 - **USBSID-Player** in `usbsid-player/`, by LouDnl, which is under the same licence (GPL-2.0-or-later) with
   its own copyright. Source: https://github.com/LouDnl/USBSID-Player .

@@ -19,7 +19,7 @@
         "style-src-attr": "'unsafe-inline'",
         "img-src": "'self' data: blob:",
         "media-src": "'self' blob:",
-        "connect-src": "'self' ipc: http://ipc.localhost https://www.hvsc.c64.org",
+        "connect-src": "'self' ipc: http://ipc.localhost https://www.hvsc.de",
         "font-src": "'self'",
         "object-src": "'none'",
         "base-uri": "'none'",
