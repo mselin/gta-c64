@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { HVSC_BASE, fontSafe, parseStations, shuffle } from '../../js/playlist.js';
+import { isSid } from '../../js/radio.js';
 
 const one = (track, extra = {}) =>
   parseStations({ stations: [{ name: 'Test FM', tracks: [track] }], ...extra });
@@ -18,6 +19,7 @@ test('an HVSC path becomes a download address on the HVSC site', () => {
   assert.equal(st.name, 'TEST FM');
   assert.deepEqual(st.tracks[0], {
     url: HVSC_BASE + '/MUSICIANS/H/Hubbard_Rob/Commando.sid',
+    copy: 'radio/hvsc/MUSICIANS/H/Hubbard_Rob/Commando.sid',
     sub: 1,
     secs: 61,
     title: 'Commando',
@@ -68,6 +70,8 @@ test('stations without playable tracks are hidden', () => {
 test('only HVSC itself or a folder on this site is accepted as the base address', () => {
   const url = (hvscBase) => one({ hvsc: '/a.sid' }, { hvscBase })[0].tracks[0].url;
   assert.equal(url('https://hvsc.c64.org/download/C64Music'), 'https://hvsc.c64.org/download/C64Music/a.sid');
+  assert.equal(url('https://www.hvsc.de/download/C64Music'), 'https://www.hvsc.de/download/C64Music/a.sid');
+  assert.equal(url('https://hvsc.de.evil.example/download/C64Music'), HVSC_BASE + '/a.sid');
   assert.equal(url('radio/hvsc'), 'radio/hvsc/a.sid');
   assert.equal(url('https://evil.example/music'), HVSC_BASE + '/a.sid');
   assert.equal(url('../../elsewhere'), HVSC_BASE + '/a.sid');
@@ -106,4 +110,14 @@ test('the shipped playlist is valid and fully credited', () => {
       ids.add(t.id);
     }
   }
+});
+
+test('every tune of the shipped playlist has its own copy, a SID file, for when HVSC cannot be reached', () => {
+  const json = JSON.parse(readFileSync(new URL('../../radio/stations.json', import.meta.url), 'utf8'));
+  for (const s of parseStations(json))
+    for (const t of s.tracks) {
+      assert.ok(t.copy && t.copy.startsWith('radio/hvsc/'), t.url);
+      const d = new Uint8Array(readFileSync(new URL('../../' + decodeURI(t.copy), import.meta.url)));
+      assert.ok(isSid(d), `${t.copy} is a SID file`);
+    }
 });

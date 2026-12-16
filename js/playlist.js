@@ -2,8 +2,12 @@
 // Reads radio/stations.json into station lists. Pure, so it runs without a browser.
 import { R } from './util.js';
 
-export const HVSC = 'https://www.hvsc.c64.org',
-  HVSC_BASE = HVSC + '/download/C64Music';
+// HVSC's own server. Its c64.org names are still accepted in stations.json, but since 2026-12-11 they answer with
+// the certificate of www.hvsc.de, which browsers refuse; www.hvsc.de is the same server with a valid certificate.
+export const HVSC = 'https://www.hvsc.de',
+  HVSC_BASE = HVSC + '/download/C64Music',
+  // The game's own copies of the radio's tunes, at the same paths as in HVSC, for when HVSC cannot be reached.
+  COPIES = 'radio/hvsc';
 export const fontSafe = (t) =>
   String(t)
     .normalize('NFD')
@@ -22,7 +26,7 @@ export function parseStations(j) {
   if (
     j &&
     typeof j.hvscBase === 'string' &&
-    (/^https:\/\/(www\.)?hvsc\.c64\.org\/download\/C64Music$/.test(j.hvscBase) ||
+    (/^https:\/\/(www\.)?hvsc\.(c64\.org|de)\/download\/C64Music$/.test(j.hvscBase) ||
       (/^[\w][\w.\/-]*$/.test(j.hvscBase) && !j.hvscBase.includes('..')))
   )
     base = j.hvscBase.replace(/\/$/, '');
@@ -31,14 +35,17 @@ export function parseStations(j) {
     const tr = [];
     for (const t of (s && s.tracks) || []) {
       if (!t) continue;
-      let url = null;
-      if (typeof t.hvsc === 'string' && /^\/[\w][\w .\/-]*\.sid$/i.test(t.hvsc) && !t.hvsc.includes('..'))
+      let url = null,
+        copy = null;
+      if (typeof t.hvsc === 'string' && /^\/[\w][\w .\/-]*\.sid$/i.test(t.hvsc) && !t.hvsc.includes('..')) {
         url = base + encodeURI(t.hvsc);
-      else if (typeof t.file === 'string' && /^\w[\w .\/-]*\.sid$/i.test(t.file) && !t.file.includes('..'))
+        copy = COPIES + encodeURI(t.hvsc);
+      } else if (typeof t.file === 'string' && /^\w[\w .\/-]*\.sid$/i.test(t.file) && !t.file.includes('..'))
         url = 'radio/' + encodeURI(t.file);
       if (url)
         tr.push({
           url,
+          copy,
           sub: t.subtune > 0 ? (t.subtune | 0) - 1 : null,
           secs: t.seconds > 0 ? +t.seconds : 180,
           title: str(t.title, 80),

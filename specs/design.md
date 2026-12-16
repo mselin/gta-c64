@@ -949,8 +949,8 @@ These are not part of the game's design and are not expected on the C64:
 
 - **Discord Rich Presence.** See `tools/presence-bridge/` and `desktop/`.
 - **The touch controls** (`specs/touch-controls.md`).
-- **The radio,** which streams from the High Voltage SID Collection. The C64 version has its own music; see
-  its roadmap.
+- **The radio,** which streams from the High Voltage SID Collection and plays the game's own copies of the tunes
+  when HVSC cannot be reached. The C64 version has its own music; see its roadmap.
 - **Skid marks and other decals** painted onto the map.
 - **Choosing the scale** (Z, or the SCALE button on the info page): see [The scale](#the-scale). The C64 version has
   one scale.

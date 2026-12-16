@@ -69,19 +69,33 @@ function giveUp() {
 /** Whether bytes are a SID file: PSID or RSID at the start. */
 export const isSid = (d) =>
   d.length > 4 && ['PSID', 'RSID'].includes(String.fromCharCode(d[0], d[1], d[2], d[3]));
+// Set once a tune could not be fetched from HVSC: from then on the radio plays the game's own copies.
+let hvscDown = false;
+function fetchSid(url) {
+  return fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(FETCH_TIMEOUT_MS) : undefined })
+    .then((r) => {
+      if (!r.ok) throw 0;
+      return r.arrayBuffer();
+    })
+    .then((b) => {
+      const d = new Uint8Array(b);
+      if (!isSid(d)) throw 0;
+      return d;
+    });
+}
+/** A tune's bytes: from HVSC, or from the game's own copy when HVSC cannot be reached. */
 function trackBytes(t) {
-  return t.bytes
-    ? Promise.resolve(t.bytes)
-    : fetch(t.url, { signal: AbortSignal.timeout ? AbortSignal.timeout(FETCH_TIMEOUT_MS) : undefined })
-        .then((r) => {
-          if (!r.ok) throw 0;
-          return r.arrayBuffer();
-        })
-        .then((b) => {
-          const d = new Uint8Array(b);
-          if (!isSid(d)) throw 0;
-          return (t.bytes = d);
+  if (t.bytes) return Promise.resolve(t.bytes);
+  const fromCopy = () => fetchSid(t.copy);
+  const got =
+    t.copy && hvscDown
+      ? fromCopy()
+      : fetchSid(t.url).catch((e) => {
+          if (!t.copy) throw e;
+          hvscDown = true;
+          return fromCopy();
         });
+  return got.then((d) => (t.bytes = d));
 }
 function playTrack(st, fails) {
   const t = st.tracks[st.i],

@@ -80,7 +80,7 @@ async function openGame(options = {}) {
   page.on('console', (m) => {
     if (m.type() === 'error') game.errors.push(m.text());
   });
-  await page.route('https://www.hvsc.c64.org/**', (route) => {
+  await page.route('https://www.hvsc.de/**', (route) => {
     game.hvscRequests.push(decodeURI(new URL(route.request().url()).pathname));
     route.fulfill({ body: testTune(), headers: { 'access-control-allow-origin': '*' } });
   });
