@@ -800,6 +800,129 @@ poles at a scattering of crossings. Only on the modern difficulty; on classic th
 > city's own characters. What a camera sees can be a list of the characters it watches, worked out ahead,
 > rather than a line of sight each frame.
 
+## Jobs
+
+`JOBS` in `js/config.js`; `js/missions.js`; the places in `js/world.js`; the markers and arrow in `drawWorld`
+(`js/render.js`).
+
+Jobs are how the player makes money for the election fund. One job runs at a time, and each pays once.
+
+**Starting a job:**
+- **Where:** at a J marker. There are five (`JOBPTS`), each near the north side of a block: x is the middle of
+  the 7th tile from the block's west street, y 8 pixels into the 2nd tile from its north street (`loc` in
+  `js/world.js`; blocks of 12 tiles, counted from 0, from the north-west). In city pixels:
+
+  | Block (across, down) | x | y |
+  |---|---|---|
+  | 2, 2 | 496 | 424 |
+  | 5, 4 | 1072 | 808 |
+  | 3, 7 | 688 | 1384 |
+  | 7, 0 | 1456 | 40 |
+  | 0, 4 | 112 | 808 |
+
+- **How near:** within 12 pixels of a J, on foot or in any car (the car's middle counts).
+- **When:** whenever no job is running and the game is being played (not while wasted or busted, on the title or
+  at an ending). Heat does not matter.
+- **What happens:** the next job in the order starts. Its title is the banner, with `REWARD $` and its pay under
+  it (see Banners), its text goes on the message line, and the pickup sound plays. Every J disappears until the
+  job ends.
+
+**The order:**
+- The jobs come in turn, in the order of the table below, whichever J the player walks into.
+- After the last, the order starts again from the first, and each pass round pays 50 % more than the first:
+  pay × (1 + 0.5 × passes done), rounded to a dollar. The second time PIZZA? SURE. pays $2,250, the third $3,000.
+- Only a job done moves the order on. A job that fails comes again next time, with a new place where it has one.
+- A new game starts from the first job.
+
+**The jobs:**
+
+| # | Title | Type | Seconds | Pay | Text |
+|---|---|---|---|---|---|
+| 1 | PIZZA? SURE. | go | 70 | 1500 | DELIVER THE "PIZZA". DO NOT OPEN THE "PIZZA". |
+| 2 | SCOOTER SEASON | kill 3 | 110 | 2000 | FLATTEN 3 E-SCOOTER BROS. THE PAVEMENT THANKS YOU. |
+| 3 | EXECUTIVE TRANSPORT | steal | 160 | 4000 | BORROW THE MAYOR'S LIMO. BRING IT TO THE CHOP SHOP. |
+| 4 | PARKING DISPUTE | wreck 3 | 130 | 3000 | BLOW UP 3 CARS. THE INSURANCE LOBBY SENDS REGARDS. |
+| 5 | THE CULT OF 6-7 | find | 167 | 6700 | FIND THE NUMEROLOGY CULT. NO ARROW: THEY MEET WHERE AVENUE 6 CROSSES STREET 7. YOUR OWN CROSSING SHOWS NEXT TO THE TIMER. |
+| 6 | CONSULTING FEE | go | 60 | 2500 | BRING THE ENVELOPE TO THE DROP. NO, THE OTHER ENVELOPE. |
+| 7 | GOING VIRAL | survive 30 | 160 | 3500 | A STREAMER WANTS CONTENT: HOLD HEAT 2+ FOR 30 SECONDS. |
+| 8 | MICROMOBILITY AUDIT | kill 5 | 140 | 3500 | 5 MORE SCOOTER BROS. THEY RESPAWN FASTER THAN POTHOLES. |
+| 9 | ASSET RELOCATION | steal | 150 | 4500 | THE MAYOR BOUGHT A NEW LIMO. YOU KNOW WHAT TO DO. |
+
+On the classic difficulty the two rider jobs speak of skaters (see "Difficulty"): job 2 is SKATE OR DIE, "FLATTEN 3
+SKATER DUDES. THE PAVEMENT THANKS YOU.", and job 8 GNARLY AUDIT, "5 MORE SKATER DUDES. THEY RESPAWN FASTER THAN
+POTHOLES."
+
+**How each type is done:**
+- **go, the delivery:**
+  - **The drop:** when the job starts, a random pavement tile whose middle is 650 to 1300 pixels from the player in
+    a straight line (up to 400 tries; failing that, the town hall, `HALL`, block 2, 5: 496, 1000).
+  - **Done:** within 14 pixels of the drop's middle, on foot or in any car.
+- **kill, the riders:**
+  - **What counts:** a rider (a scooter rider on modern, a skater on classic) killed by the player: shot, run over or
+    knifed. Riders killed by anyone else, or caught in a car's explosion, do not count.
+    Each one counted shows `1/3`, `2/3`… in yellow (7) above where it fell. A rider killed with no kill job running
+    shows `+$0 (PUBLIC SERVICE)` in light green (13) instead.
+  - **More riders:** while it runs, a new passer-by is a rider half the time, not the usual 14 %.
+  - **Done:** when the count is reached.
+- **steal, the limo:**
+  - **The limo:** when the job starts, a white limousine is parked, facing east, on a random pavement tile 500 to
+    1100 pixels from the player (found as the drop is). A yellow (7) `!` flashes over it, four times a second,
+    until the player is in it. It is never taken away by the traffic, and it never has the cursed driver assistance.
+  - **Getting in:** is a crime worth 10 points (see the crimes table) and moves the job on: "NICE LIMO. NOW THE CHOP
+    SHOP, BEFORE HE NOTICES."
+  - **The chop shop** (`CHOP`, block 6, 6: 1264, 1192): from then on an X marks it. Within 18 pixels of it, at the
+    wheel of the limo, the player steps out beside the limo (wherever there is room to stand), the limo is gone,
+    and the job is done. Getting out on the way does not fail the job, but only the limo counts.
+- **wreck:**
+  - **What counts:** any car that blows up while the job runs, whoever wrecked it, police cars and cars set off by
+    another car's explosion included. Each shows the count above it, as the riders do.
+  - **Done:** when the count is reached.
+- **find, the cult of 6-7:**
+  - **Where:** the middle of the block south-east of where avenue 6 crosses street 7 (`CULT_SPOT`; the crossing
+    from `CULT` in `js/config.js`): 1072, 1264, a car park. There is no X and no arrow: the player counts
+    streets, with their own crossing shown on the panel (see "The status panel").
+  - **The meeting:** when the job starts, its 7 members (`CULT.members`) stand in a ring of radius 20 round the
+    spot, facing in. Nothing moves them, though they can be knocked down (they get up where they lay, still at
+    the meeting) or killed.
+  - **The chant:** every 0.45 seconds one of them, chosen at random, if on screen, shows a 6 or a 7 in yellow (7),
+    10 pixels above their head, turn and turn about.
+  - **Done:** within 44 pixels of the spot, on foot or in any car. The message line says "THE CULT OF 6-7 WELCOMES
+    YOU. 6 + 7 = 13. NOBODY THERE KNOWS WHY THAT MATTERS."
+  - **The break-up:** when the job ends, done or failed, the members become passers-by. They walk off at 18, and
+    run from the spot for the first 1.5 seconds.
+- **survive:**
+  - **What counts:** time with heat 2 or more. It adds up: dropping below 2 pauses it, and the count carries on
+    when the heat is back up.
+  - **Done:** when 30 seconds have added up.
+
+**Done:** the pay goes into the cash, `JOB DONE` with `+$` and the pay `(UNDECLARED)` (see Banners) and the good
+sound. The order moves on, and the J markers come back. The game is won the moment the cash reaches $25,000
+(`GOAL`), from a job or not; a job running then ends with it.
+
+**The markers and the arrow:**
+- **A marker** is a square 12 city pixels across with a 1-pixel frame, black inside, and the letter in the middle
+  in the frame's colour. It flashes between two colours, changing four times a second, and is drawn only near the
+  view:
+  - **J**, a job to start: yellow (7) and purple (4), at each of the five places while no job runs;
+  - **X**, where a job is going: yellow (7) and red (2), at the drop of a go job, and at the chop shop once the
+    player has the limo;
+  - **P**, the paint shop: cyan (3) and white (1), always (see "Heat and the police").
+- **The arrow** points the way while what it points at is off screen: 400 screen pixels from the player towards
+  it, kept 10 pixels inside the edges of the view, in 16 directions, a 7 × 7 arrowhead.
+  - **With no job:** to the nearest J, in white (1).
+  - **During a job:** to the job's target, flashing white (1) and yellow (7) five times a second: the drop, the
+    limo until the player is in it, then the chop shop. Kill, wreck, find and survive jobs have no target and no
+    arrow.
+
+**Failing:**
+- **Time running out:** `JOB BOTCHED`, with TIME IS MONEY AND YOU HAVE NEITHER, and the bad sound.
+- **The limo lost:** `JOB BOTCHED`, with THE LIMO IS NOW A SUBMARINE if it sinks, or THE LIMO IS NOW ABSTRACT ART if
+  it blows up, at once, whoever did it.
+- **Wasted or busted:** the job ends with no banner of its own: FLATLINED or BUSTED says it.
+- **After any of these:** no pay, the order stays where it was (the same job comes next), the cult breaks up, and a
+  limo the player is not driving is no longer kept: like any empty car, it is cleared away once the player is far
+  from it. The J markers come back.
+
 ## Banners
 
 `bigText` and `bannerBox` in `js/state.js`, drawn by `drawWorld` in `js/render.js`.
