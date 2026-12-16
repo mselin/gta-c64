@@ -115,7 +115,8 @@ repository are public.
 with a form for each: **Feature** (labelled `enhancement`) for something new or different in the game, and
 **Implementation** (labelled `implementation`) for building, releasing, setting up or testing. A pull request
 says which issue it closes ("Closes #12"). A change to the game's rules or look also updates
-[`specs/design.md`](specs/design.md), which the Commodore 64 version follows.
+[`specs/design.md`](specs/design.md), which the Commodore 64 version follows. The [roadmap](docs/ROADMAP.md) lists what is open and
+what is done, each item with its issue.
 
 **Making changes:** `main` takes changes only through pull requests, and only once **All checks passed** is
 green. The actions in the workflows are pinned to exact commits, and Dependabot opens a pull request once a
