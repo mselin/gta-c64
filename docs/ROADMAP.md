@@ -13,8 +13,6 @@ Started on 16 December 2026 (#156). The "Done" lists go back to the move into th
 
 ### The game and its design
 
-- **A Jobs section in the design** (#117). The jobs are only in the code (`JOBS`, `js/missions.js`); the C64
-  version has reached them and needs them written down.
 - **Lights and siren on a C64** (#136). The C64 version can't show a light bar's two colours or a per-car
   switch, and simplifies; the design could say what is essential.
 
@@ -35,6 +33,9 @@ Started on 16 December 2026 (#156). The "Done" lists go back to the move into th
 
 ### December 2026
 
+- **A Jobs section in the design** (#117, by #158): where and how a job starts, the order and the pay, every
+  job, how each type is done and fails, and the markers and the arrow. It describes the game as it was.
+- **This roadmap** (#156, by #157).
 - **The radio plays its own copies of the tunes** when HVSC cannot be reached, and reaches HVSC at www.hvsc.de,
   since its c64.org addresses answer with another site's certificate (#154).
 - **Cars facing west, north or south** no longer have a step along one side (#148).
